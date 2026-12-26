@@ -1,0 +1,2048 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage[ragged]{footmisc}
+\usepackage{booktabs,enumitem,tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor={red!70!black},citecolor={blue!70!black},
+  urlcolor={blue!70!black},
+  pdftitle={Lower Bounds for Unlayered Bounded-Depth Linear Circuits},
+  pdfauthor={Ritsuki Kawada}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlist[enumerate]{label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=2pt,
+  parsep=0pt,topsep=4pt}
+
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\leanref}[1]{\texttt{#1}}
+
+\newcommand{\oairef}[1]{\texttt{#1}}
+\newcommand{\ph}{\Phi_d}
+\newcommand{\Bits}{\{0,1\}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\D}{\operatorname{diag}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\btag}[1]{\langle #1\rangle}
+\newcommand{\T}{\mathsf T}
+\setlength{\emergencystretch}{1.2em}
+\title{Lower bounds for unlayered bounded-depth linear circuits}
+\author{Ritsuki Kawada\thanks{National Institute of Technology, Gunma College, Japan.}}
+\date{December 2026}
+
+\makeatletter
+\def\ps@articlelinks{%
+  \let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\normalfont\footnotesize
+    \rlap{\hyperref[sec:index]{\textcolor{black!65}{\sffamily Lean index \textperiodcentered{} Appendix A}}}%
+    \hfil\thepage\hfil
+    \llap{\href{https://github.com/meteosimaji/lower-bounds-for-unlayered-bounded-depth-linear-circuits/tree/6534206c496312707a2e0242df3ecd23dcf52d3b}{\textcolor{black!65}{\sffamily v1.0.0}}}}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{articlelinks}
+\newcommand{\leanat}[3]{\href{https://github.com/meteosimaji/lower-bounds-for-unlayered-bounded-depth-linear-circuits/blob/6534206c496312707a2e0242df3ecd23dcf52d3b/lean/#1.lean\#L#2}{#3}}
+\newcommand{\oaiat}[3]{\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/#1.lean\#L#2}{#3}}
+
+\begin{document}
+\maketitle
+\thispagestyle{articlelinks}
+
+\begin{abstract}
+A depth-$d$ layered linear circuit computing a matrix $M$ needs at
+least $d\,\Phi_d(M)$ wires, where $\Phi_d$ is the spectral price.
+We determine the largest possible loss in this bound when wires may skip levels.
+Over any field, every linear circuit of depth at most $d\ge2$ with
+$m$ inputs, $n$ outputs and $S$ wires computing $M$ satisfies
+\[
+ d\,\Phi_d(M)\le S+(d-1)\min(m,n).
+\]
+The correction is optimal for every field, every pair of dimensions and
+every depth. In fact, we can replace it by the sum, over interior levels,
+of the ranks of the matrices of wires skipping each level, each rank
+capped at $\min(m,n)$. One fixed partial permutation matrix admits
+equality examples for every prescribed sequence of capped ranks.
+The proof labels paths by outdegrees and bounds ranks over a rational
+function field.
+
+For the character table of a finite abelian group of order $N$ over an
+admissible field, we obtain $S\ge dN^{E_d}-(d-1)N$, where
+$E_d=(1+\sqrt{1+(d-1)^2})/d$. At depth two and $N\ge2$ we sharpen
+this to $S\ge 2N^{E_2}-3N/4$.
+
+Over any field, if $QA$ is the disjointness matrix on $b$ bits, the
+product of the maximum row degree of $Q$ and the maximum column degree
+of $A$ is at least $2^{b(\sqrt5-2)/2}$. Even if only the support of
+disjointness is prescribed, the factors together have at least
+$2(2.0002)^b$ nonzero entries. For partial match on $n$ bits with
+half the bits specified, the product of the two mean degrees in an
+exact factorization is at least $2^{(\beta-o(1))n}$, where
+$\beta=0.09557529\ldots$.
+\end{abstract}
+
+\section{Introduction}
+
+How much of a lower bound for layered linear circuits survives when
+wires may skip levels? Consider the identity matrix $I_N$. Any factorization
+$I_N=L_d\cdots L_1$ costs at least $dN$ wires, since every factor
+has rank at least $N$ and hence at least $N$ nonzero entries.
+A circuit with direct wires needs only $N$. We prove that the loss
+of $(d-1)N$ in this example is the largest possible for the spectral
+lower bound on $N\times N$ matrices over any field.
+
+A layered linear circuit computes a matrix product $M=L_d\cdots L_1$.
+Every input--output path has length $d$, and the wire count is the
+sum of the numbers of nonzero entries of the factors. A circuit of
+depth at most $d$ may also use shorter paths. Bounds on the number
+of wires arise in the study of matrix rigidity~\cite{Val77,Pud94,JS13}.
+Low-depth decompositions of Kronecker powers~\cite{Alm21,AGP23}
+also play a role in algorithms for Orthogonal Vectors~\cite{AL25}
+and Subset Sum~\cite{LY26}.
+
+Let $\Phi_d$ be the spectral price defined in Section~\ref{sec:price}
+from the planar tensor prices of OpenAI~\cite{Ope26a,Ope26b}.
+The layered bound is
+\begin{equation}\label{eq:layered}
+ \Phi_d(L_d\cdots L_1)^d\le\prod_{j=1}^d\nnz(L_j).
+\end{equation}
+Here $\nnz$ counts nonzero entries. For character tables this inequality follows
+from Obuchi's grouping of vertices by degree~\cite{Obu26} and the
+tensor-power argument of~\cite{met26}. Obuchi~\cite[Section~5]{Obu26}
+observes that the grouping works for general matrices.
+Ye~\cite[Fact~17.1(e)]{Ye26b} states and proves \eqref{eq:layered}
+for arbitrary matrices over algebraically closed fields.
+Writing $S$ for the number of wires, the arithmetic--geometric mean
+inequality gives $S\ge d\Phi_d(M)$.
+Replacing each wire by a chain of length at most $d$ gives a layered circuit
+with at most $dS$ wires~\cite[Lemma~2.3]{Tom26}. This transfers the
+bound $S\ge\Phi_d(M)$ to circuits that allow shorter paths, as described
+in~\cite[Section~14.1]{Ye26b}. The identity example attains this bound. At depth two the
+square-price argument~\cite{xin26} gives $2N^{E_2}$ wires for a
+layered Fourier circuit. With direct wires allowed, Tomar's
+Theorem~4.5~\cite{Tom26} gives $N^{E_2}$ under the convention that
+a direct wire is counted once.
+
+\subsection{The optimal additive correction}
+
+Throughout, inputs are sources and outputs are sinks. A wire carries an
+arbitrary nonzero field element. We count wires and bound depth by the
+maximum number of wires on a directed path. Section~\ref{sec:model} gives precise
+definitions, and Section~\ref{sec:price} recalls the spectral input.
+
+\begin{theorem}\label{thm:main}
+Let $K$ be a field, $d\ge2$, and $M\in K^{n\times m}$. Put $R=\min(m,n)$.
+Every linear circuit over $K$ of depth at most $d$ computing $M$ with
+$S$ wires satisfies
+\begin{equation}\label{eq:main}
+ d\,\Phi_d(M)\le S+(d-1)R.
+\end{equation}
+For fixed $K,m,n,d$, the smallest additive term valid for all $M$ and
+all such circuits is $(d-1)R$.
+\end{theorem}
+
+The bound can also be written $S\ge R+d(\Phi_d(M)-R)$. Thus each unit
+of price above $R$ contributes $d$ units to this lower bound. A partial
+permutation matrix with $R$ ones has price $R$ and requires only $R$
+direct wires. We will prove a more precise product inequality in which
+each level has its own correction and exhibit equality for every
+admissible choice of these corrections.
+
+\subsection{Fourier transforms}
+
+Let $G$ be a finite abelian group of order $N$. A field $K$ is
+\emph{admissible} for $G$ if $N$ is invertible in $K$ and $K$ contains a
+primitive root of unity of order $\exp(G)$. The $N\times N$ character
+table is $F_G=(\chi(g))_{\chi,g}$, where the rows range over all
+characters $\chi:G\to K^\times$. Put
+\[
+ E_d=\frac{1+\sqrt{1+(d-1)^2}}{d}.
+\]
+
+\begin{corollary}\label{cor:fourier}
+Over any admissible field, every circuit of depth at most $d\ge2$
+computing $F_G$ has
+\begin{equation}\label{eq:fourier}
+ S\ge dN^{E_d}-(d-1)N.
+\end{equation}
+This includes the Walsh--Hadamard matrix of order $N=2^b$ in every
+characteristic other than two.
+\end{corollary}
+
+\begin{proof}
+The character table has price $N^{E_d}$ by Lemma~\ref{lem:price}.
+Apply Theorem~\ref{thm:main}. For $G=(\mathbb Z/2\mathbb Z)^b$ the
+character values are $(-1)^{x\cdot y}$, up to the choice of row order.
+\end{proof}
+
+Allowing direct wires saves at most $N$ in this bound at depth two.
+For a character table we can charge part of that cost to the rank of
+the paths through middle gates.
+
+\begin{theorem}\label{thm:two}
+If $N\ge2$, every circuit of depth at most two computing $F_G$ over
+an admissible field satisfies
+\begin{equation}\label{eq:two}
+ S\ge 2N^{(1+\sqrt2)/2}-3N/4.
+\end{equation}
+\end{theorem}
+
+We prove Theorem~\ref{thm:two} in Section~\ref{sec:two}.
+For $N=2^{16}$, the depth-two bound with direct wires counted once
+rises from $651\,637$ wires~\cite[Theorem~4.5]{Tom26} to
+$1\,254\,122$ by \eqref{eq:two}. The layered bound is $1\,303\,274$
+wires. All three figures are rounded up. For Walsh--Hadamard matrices,
+Ye~\cite[Theorems~14.3 and~18.14]{Ye26b} gives a layered depth-two
+construction with $O(N^{1.378})$ wires.
+
+For general $d$, \eqref{eq:fourier} improves on the bound obtained by
+padding by $(d-1)(N^{E_d}-N)$. At depth three and $N=2^{16}$ this
+raises the lower bound from $156\,851$ to $339\,480$ wires.
+In the square case, the corrections $N$ and $2N$ at depths two
+and three also have an elementary explanation. At depth two, copy
+each input once at the middle level and route direct wires through
+these copies. At depth three, additionally reserve one summing vertex
+per output at level two. Route wires from level zero to level two
+through the input copies, wires from level one to level three through
+the summing vertices, and direct wires through both. The two sets
+of auxiliary wires cost at most $2N$. Starting at depth four a wire
+can skip a level with both ends internal, and neither endpoint set
+need have size at most $N$.
+
+The ratio of the lower bound in \eqref{eq:fourier} to the layered
+lower bound is
+\[
+ 1-(1-1/d)\exp\bigl(-(E_d-1)\ln N\bigr).
+\]
+As $N\to\infty$, this ratio tends to one if and only if
+$d^2=o(\ln N)$. Indeed,
+\[
+ \frac12\le d^2(E_d-1)
+ =\frac{d}{\sqrt{1+(d-1)^2}+d-1}
+ \le\frac{d}{2(d-1)}.
+\]
+The factor $1-1/d$ lies between $1/2$ and $1$, so the loss tends
+to zero exactly when $(\ln N)/d^2\to\infty$. If instead
+$(\ln N)/d^2\to\tau<\infty$, then $d\to\infty$ and the ratio tends to
+$1-e^{-\tau/2}$. For Walsh--Hadamard,
+Ye~\cite[Theorem~14.1]{Ye26b} constructs layered circuits of size
+$d^{O(1)}N^{1+O(1/d^2)}$.
+
+\subsection{Other consequences and proof strategy}
+
+The price of a matrix can be difficult to evaluate, even for the
+disjointness matrix $D_b(x,y)=\mathbf1[x\cdot y=0]$ on binary vectors
+of length $b$, with the dot product taken over the integers.
+Tomar~\cite[Theorem~4.12]{Tom26} and Ye~\cite[Theorem~17.7]{Ye26b}
+pass to a weighted product of two copies of a Boolean matrix. We use
+this idea in two ways. First, we determine the sharp additive error for
+a composition with a fixed diagonal matrix between two circuits.
+Second, for $D_b=QA$ we combine the two central factors of the weighted
+product into one matrix. Its support is controlled by the second moment
+of the column degrees of $A$. This gives a depth-three bound, with
+the following consequence for depth two.
+
+\begin{theorem}\label{thm:degree}
+Let $D_b=QA$ over a field $K$. If each row of $Q$ has at most $t$
+nonzeros and each column of $A$ at most $u$, then
+\begin{equation}\label{eq:deg}
+ tu\ge 2^{\gamma b},\qquad \gamma=\frac{\sqrt5-2}{2}.
+\end{equation}
+The same holds for the subset matrix
+$Z_b(x,y)=\mathbf1[y\subseteq x]$, identifying a vector with its set
+of ones.
+\end{theorem}
+
+In the notation of Ye~\cite[Corollary~10.7(2)]{Ye26a}, for
+$t\le 2^{(\ell+o(1))b}$ and $u\le 2^{(r+o(1))b}$, the lower bound
+on $\ell+r$ rises from $(\sqrt{10}-3)/2=0.081138\ldots$ to
+$(\sqrt5-2)/2=0.118033\ldots$. The earlier corollary was stated under
+Hypothesis~F, which has since been proved~\cite[Remark~17.2]{Ye26b}.
+
+Williams~\cite[Theorem~1(2)]{Wil26} gives a related bound on spiky
+rank. Over the real and complex fields the exponent in \eqref{eq:deg}
+can also be obtained by tracking the two degrees separately in his
+argument on page~7.
+
+Li and Ye~\cite[Section~1.3]{LY26} use partial match in their algorithm
+for Subset Sum. Section~\ref{sec:partial} combines many subset tests
+and counts the pairs of queries they share. When half the bits are
+specified, the product of the two \emph{mean} degrees in an exact
+factorization is at least $2^{(\beta-o(1))n}$ over every field, with
+$\beta=\gamma/(2c_*)=0.09557529\ldots$ and $c_*$ defined in
+\eqref{eq:tailcut}. Section~\ref{sec:local} treats individual pairs
+of Hamming types. In Section~\ref{sec:support} we allow arbitrary
+nonzero entries on the support of $D_b$. We prove a superlinear
+bound on the total number of nonzeros in the factors, uniform over
+all fields. These results address cases of Questions~10.15 and~10.17
+of~\cite{Ye26a}.
+
+The proof of Theorem~\ref{thm:main} combines a path count with a rank
+bound. In a layered circuit each path visits every level. In general,
+paths that miss a given level may account for the full rank of $M$. We mark each path
+by the outdegrees it encounters, using a factor of one at a missed
+level. The marks let us bound the support by distributing one unit of mass
+from each wire leaving an input. They also let us factor the matrix
+of wires skipping one level without fixing which other levels the
+paths skip.
+Theorem~\ref{thm:formal} groups the marked paths by outdegree at a
+single level and charges the rank of each group over a fraction field.
+After taking tensor powers, only polynomially many products of marks
+occur. The resulting polynomial loss disappears on taking roots.
+
+\section{Circuits and ranks across a level}\label{sec:model}
+
+A circuit has finite disjoint sets $I,V,O$ of inputs, internal vertices
+and outputs. Write $m=|I|$, $n=|O|$. Wires can go from $I\cup V$
+to $V\cup O$ and the directed graph is acyclic. A wire $a\to b$ of
+weight $w_{ba}\in K$ contributes $w_{ba}$ times the value at $a$ to
+the sum computed at $b$. We use weight zero for absent wires.
+Parallel wires can be combined without increasing depth or size. The
+transfer matrix $M$ has entries
+\begin{equation}\label{eq:paths}
+ M_{oi}=\sum_{\pi:i\to o}\prod_{a\to b\,\in\,\pi}w_{ba}.
+\end{equation}
+This follows by expanding the sums at the vertices in topological order.
+A circuit has depth at most $d$ if each directed path has at most $d$
+wires. If depth is defined using only input--output paths, first delete
+all internal vertices that lie on no such path. Equation~\eqref{eq:paths}
+shows that this deletion preserves the transfer.
+
+\begin{lemma}\label{lem:levels}
+A circuit of depth at most $d\ge1$ admits, after deleting redundant
+vertices, a level assignment $0,\ldots,d$ with inputs at $0$, outputs
+at $d$, and internal vertices at $1,\ldots,d-1$. Every wire goes from
+a lower to a higher level. The transfer is unchanged and the number of
+wires does not increase.
+\end{lemma}
+
+\begin{proof}
+Assign each internal vertex the length of a longest path ending there.
+This length increases along internal wires and lies strictly between
+$0$ and $d$ on the retained vertices. This is the level assignment
+in the proof of~\cite[Lemma~2.3]{Tom26}, before subdividing wires.
+\end{proof}
+
+Fix any assignment satisfying Lemma~\ref{lem:levels}. The levels
+need not be longest-path lengths. Write $V_h$ for the vertices at
+level $h$, so $V_0=I$ and $V_d=O$. We use \emph{layered} for the additional condition that
+every wire joins consecutive levels. Set
+\[
+ s_h=\#\{a\to b:a\in V_h\}\quad(0\le h<d),\qquad
+ S=\sum_{h=0}^{d-1}s_h.
+\]
+For $1\le h<d$ define the matrix of wires skipping $h$ and its
+capped rank by
+\begin{equation}\label{eq:skip}
+ W_h=(w_{ba})_{\ b\in\bigcup_{j>h}V_j,\ a\in\bigcup_{j<h}V_j},
+ \qquad r_h=\min\{m,n,\rk_K W_h\}.
+\end{equation}
+A wire from $V_i$ to $V_j$ occurs in $W_h$ precisely when $i<h<j$.
+Figure~\ref{fig:skip} illustrates the rank correction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+  vertex/.style={circle,draw=black,fill=white,inner sep=2.25pt},
+  edge/.style={->,semithick},skip/.style={edge,blue!60!black,line width=.95pt}]
+  \fill[black!9] (3.23,-.43) rectangle (3.97,2.75);
+  \foreach \h in {0,...,4} \node at (1.8*\h,3.14) {$V_{\h}$};
+  \foreach \h in {0,1,3,4}
+    \foreach \j in {0,1,2} \node[vertex] (n\h\j) at (1.8*\h,1.12*\j) {};
+  \node[vertex] (n20) at (3.6,0) {};
+  \foreach \j in {0,1,2}{
+    \draw[edge] (n0\j)--(n1\j);
+    \draw[edge] (n3\j)--(n4\j);
+  }
+  \draw[skip] (n12)--(n32);
+  \draw[skip] (n11)--(n32);
+  \draw[skip,preaction={draw=white,line width=3pt,-}] (n12)--(n31);
+  \draw[skip] (n11)--node[below=1pt,fill=white,inner sep=1.4pt] {$\alpha$} (n31);
+  \draw[edge] (n10)--(n20);
+  \draw[edge] (n20)--(n30);
+  \foreach \h/\s in {0/3,1/5,2/1,3/3}
+    \node[font=\small] at (1.8*\h,-.78) {$s_{\h}=\s$};
+  \draw[black!35] (7.73,-.93)--(7.73,3.3);
+  \node[font=\small] at (10.98,3.14) {Four wires skip $V_2$ in both cases};
+  \node[font=\small] at (9.4,2.46) {$\alpha=1$};
+  \node[font=\small] at (12.56,2.46) {$\alpha=-1$};
+  \node at (9.4,1.49) {$\begin{pmatrix}1&1\\1&1\end{pmatrix}$};
+  \node at (12.56,1.49) {$\begin{pmatrix}1&1\\1&-1\end{pmatrix}$};
+  \node[font=\small] at (9.4,.5) {Rank $1$};
+  \node[font=\small] at (12.56,.5) {Rank $2$};
+  \node at (9.4,-.31) {$s_2+r_2=2$};
+  \node at (12.56,-.31) {$s_2+r_2=3$};
+\end{tikzpicture}
+\caption{Changing one weight changes the rank correction.
+All weights are one except $\alpha\in\{1,-1\}$ over $\mathbb Q$.
+Here $s_h$ counts wires leaving $V_h$. The four thick arrows skip
+$V_2$. Their weights form the displayed blocks, with vertices ordered
+from top to bottom. Counting the four wires separately would give
+$s_2+4=5$ in both cases. Using their rank $r_2$ gives $2$ or $3$
+in \eqref{eq:profile}.}
+\label{fig:skip}
+\end{figure}
+
+\begin{theorem}\label{thm:profile}
+\postdisplaypenalty=10000
+For any such assignment with $d\ge2$ and $R=\min(m,n)$,
+\begin{align}
+ \Phi_d(M)^d&\le s_0\prod_{h=1}^{d-1}(s_h+r_h),\label{eq:profile}\\
+ d\,\Phi_d(M)&\le S+\sum_{h=1}^{d-1}r_h.\label{eq:rank}
+\end{align}
+For every $(\rho_1,\ldots,\rho_{d-1})\in\{0,\ldots,R\}^{d-1}$,
+there is a circuit with $r_h=\rho_h$ attaining equality in both
+inequalities. These circuits may all compute the same partial
+permutation matrix of rank $R$.
+Thus $\sum_h\rho_h$ is the optimal additive term for these ranks.
+\end{theorem}
+
+The proof of \eqref{eq:profile} occupies Sections~\ref{sec:price}
+and~\ref{sec:marks}. The arithmetic--geometric mean inequality then
+gives \eqref{eq:rank}. To see why the correction can be much smaller
+than the number of wires, consider a complete bipartite set of wires
+between two nonconsecutive levels with weights $x_by_a$. Its contribution
+to each intervening matrix has rank at most one.
+
+\begin{proof}[Sharpness and deduction of Theorem~\ref{thm:main}]
+Choose $r\le R$ with $\max_h\rho_h\le r$. Match $r$ inputs to $r$
+outputs by disjoint chains of unit weights, indexed by $j=0,\ldots,r-1$.
+Put an internal vertex of chain $j$ at level $h$ exactly when
+$j\ge\rho_h$. Join consecutive vertices along each chain, including its
+two endpoints. Each of the $\rho_h$ chains missing level $h$ contributes
+a single one to $W_h$, in distinct rows and columns. The rank is
+$\rho_h$. Also $s_0=r$ and $s_h=r-\rho_h$ for $h>0$. The transfer is
+a partial permutation of price $r$ by Lemma~\ref{lem:price}. All $d$
+factors in \eqref{eq:profile} equal $r$, and
+$S=dr-\sum_h\rho_h$. This proves sharpness for each sequence of ranks.
+
+Taking $r=R$ and fixing the matched pairs keeps the transfer matrix
+unchanged as the ranks vary.
+
+For a circuit without an assigned level structure, apply
+Lemma~\ref{lem:levels} and bound each $r_h$ by $R$ in \eqref{eq:rank}.
+Taking $\rho_h=r=R$ in the construction leaves only direct wires and
+proves optimality in Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{The spectral price}\label{sec:price}
+
+We recall the specific facts about spectral points that enter the proof.
+In Strassen's asymptotic spectrum~\cite{Str88}, a spectral point is a
+nonnegative real-valued function on tensors, additive under direct sums,
+multiplicative under tensor products and monotone under restrictions
+(linear maps applied separately to the legs). It takes the value $r$
+on the unit tensor $\sum_{i=1}^r e_i^{\otimes k}$ of order $k$.
+
+For $M\in K^{O\times I}$ form the tensor
+\[
+ C_M=\sum_{o,i} M_{oi}\,e_o\otimes e_i\otimes e_o\otimes e_i.
+\]
+Place its legs at $(-W/2,L/2)$, $(W/2,L/2)$, $(-W/2,-L/2)$ and
+$(W/2,-L/2)$ in that order. Thus the row legs are on the left side of
+a rectangle of height $L$ and width $W$. For $M\ne0$, denote the planar
+price of this placement by $P_M(L,W)$. Logarithms here are to base two.
+
+\begin{fact}[\cite{Ope26a,Ope26b}]\label{fact:price}
+Over each field one can choose a system of planar prices with the
+following properties.
+\begin{enumerate}[beginpenalty=10000]
+\item For $L,W>0$ there is a spectral point $\theta_{L,W}$, independent
+of $M$, with $P_M(L,W)=(L+W)\log_2\theta_{L,W}(C_M)$.
+\item For fixed $M\ne0$, the function $P_M$ is positively homogeneous
+and subadditive in the pair $(L,W)$ on the nonnegative quadrant.
+\item $P_M(L,0)=L\log_2\nnz(M)$ and $P_M(0,W)=W\log_2\rk M$.
+\item For $K$ admissible for $G$,
+$P_{F_G}(L,W)=(L+\sqrt{L^2+W^2})\log_2|G|$.
+\end{enumerate}
+\end{fact}
+
+For algebraically closed fields, see~\cite[Theorems~2.1 and~2.2,
+equation~(2.3)]{Ope26a}. Spectral flats exist over every
+field~\cite[Theorem~1.2]{Ope26b}. For each field we fix the tangent-plane
+price system obtained from a jointly convex spectral plane
+as in~\cite{OpeLean}. Lemma~\ref{lem:seed} also uses the laws for
+general planar placements in this construction. The choices over different fields need
+not be compatible. Set
+\[
+ \Phi_d(0)=0,\qquad
+ \Phi_d(M)=2^{P_M(1,d-1)/d}\quad(M\ne0).
+\]
+This is the normalization of~\cite[Section~17.1]{Ye26b} by homogeneity.
+
+\begin{lemma}\label{lem:price}
+For $d\ge2$, $\Phi_d$ is subadditive on matrices of the same shape and
+multiplicative under Kronecker products. It satisfies
+\begin{equation}\label{eq:cap}
+ \Phi_d(A)^d\le\nnz(A)\,\rk(A)^{d-1}.
+\end{equation}
+A partial permutation matrix with $r$ ones has price $r$, and
+$\Phi_d(F_G)=|G|^{E_d}$ over every admissible field.
+\end{lemma}
+
+\begin{proof}
+By Fact~\ref{fact:price}, $\Phi_d(M)=\theta_{1,d-1}(C_M)$, also for
+$M=0$. The tensor $C_{A+B}$ is a restriction of $C_A\oplus C_B$ obtained
+by identifying the two copies of each basis vector on each leg.
+The tensor $C_{A\otimes B}$ is $C_A\otimes C_B$ with corresponding
+legs grouped. This proves the first two claims. For $A\ne0$, splitting
+$(1,d-1)=(1,0)+(0,d-1)$ gives
+\[
+ d\log_2\Phi_d(A)\le\log_2\nnz(A)+(d-1)\log_2\rk A.
+\]
+The zero case of \eqref{eq:cap} is immediate. The tensor of a partial
+permutation matrix is a unit tensor with possible unused coordinates.
+Adding or deleting such coordinates does not change a spectral point.
+The character-table formula follows by taking $L=1$, $W=d-1$ in
+Fact~\ref{fact:price}(4).
+\end{proof}
+
+\section{Marking paths and taking tensor powers}\label{sec:marks}
+
+We prove \eqref{eq:profile} for any nonnegative function $\phi$ on
+finite matrices over $K$ that is subadditive, satisfies
+$\phi(A\otimes B)\ge\phi(A)\phi(B)$ and obeys
+$\phi(A)^d\le\nnz(A)\rk(A)^{d-1}$. The last condition implies
+$\phi(0)=0$. By Lemma~\ref{lem:price} we may take $\phi=\Phi_d$.
+
+\subsection{A common decomposition for all levels}
+
+Write $\mathcal T=\mathbb Z_{>0}^{d-1}$ with coordinatewise
+multiplication. Use formal symbols $\btag{t}$, $t\in\mathcal T$, with
+$\btag{t}\btag{u}=\btag{tu}$, and take finite linear combinations
+over $K$. These symbols form the basis of the monoid algebra
+$K[\mathcal T]$. Write $\mathbf1$ for the all-ones element of
+$\mathcal T$.
+
+An internal vertex $v$ at level $h$ has outdegree $g_v$.
+On each outgoing wire of $v$ multiply the original weight by
+$\btag{t(v)}$, where $t(v)_h=g_v$ and $t(v)_j=1$ for $j\ne h$.
+Vertices with $g_v=0$ have no outgoing wires to mark. On a wire leaving
+an input use $\btag{\mathbf1}$. The transfer over this algebra is
+\begin{equation}\label{eq:mark}
+ \widehat M=\sum_t M_t\btag{t},\qquad M=\sum_t M_t.
+\end{equation}
+The second equality follows by sending all basis symbols to $1$.
+A path contributes to $M_t$ when its visited internal vertices have
+outdegrees given by $t$, with entry one at a level it skips. A skipped
+level and a visit to a vertex of outdegree one have the same mark.
+
+\begin{lemma}\label{lem:mass}
+Write $|t|_\times=\prod_{h=1}^{d-1}t_h$. The first level bounds the
+weighted support of the coefficients as follows.
+\begin{equation}\label{eq:mass}
+ \sum_t\frac{\nnz(M_t)}{|t|_\times}\le s_0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Assign one unit of real-valued mass to each wire leaving an input.
+At each internal vertex split each arriving share equally among the
+outgoing wires, discarding the share if there are none. A path with mark $t$ delivers
+$1/|t|_\times$ to its output. The total delivered is at most $s_0$.
+Every nonzero entry $(M_t)_{oi}$ needs at least one path from $i$ to
+$o$ with mark $t$. Cancellation of path weights can only reduce the
+left side of \eqref{eq:mass}.
+\end{proof}
+
+\begin{lemma}\label{lem:resolve}
+For each $h\in\{1,\ldots,d-1\}$ there is a decomposition
+\begin{equation}\label{eq:resolve}
+ \widehat M=\sum_{j\in J_h} X_jY_j^\T,\qquad
+ \sum_{j\in J_h} g_j\le s_h+r_h,
+\end{equation}
+where $X_j,Y_j$ are vectors over $K[\mathcal T]$ and $g_j$ are
+positive integers. All marks in $X_j$ have $h$-coordinate $g_j$, and
+all marks in $Y_j$ have $h$-coordinate one.
+\end{lemma}
+
+\begin{proof}
+Every path visiting $V_h$ visits just one vertex $v$ there. Its prefix
+up to $v$ contributes to the vector $Y_v$ of transfers from inputs
+to $v$. Its suffix contributes to the vector $X_v$ of transfers from
+$v$ to the outputs. All choices of prefix and suffix concatenate, and
+the wire leaving $v$ supplies the only possible nontrivial mark at $h$.
+These vertices contribute $\sum_{v\in V_h}g_v=s_h$. We can omit terms
+with $g_v=0$.
+
+Every remaining path crosses from strictly below $h$ to strictly above
+$h$ on a unique wire. Its contribution to the sum over such paths
+factors through
+\begin{equation}\label{eq:cross}
+ X W_h Y,
+\end{equation}
+where $Y$ records the transfers to lower endpoints and $X$ those
+from upper endpoints. Include the mark of the crossing wire in the
+row of $Y$ for its tail. This is possible because the mark depends
+only on the tail. Empty prefixes and suffixes have weight one. All
+marks in $X$ and $Y$ have $h$-coordinate one.
+
+A rank factorization of $W_h$ over $K$ expands \eqref{eq:cross} into
+$\rk W_h$ outer products. Expanding the whole matrix by columns or
+rows gives $m$ or $n$ such products as well. Take the shortest of
+the three expansions and use $g_j=1$ for each of its $r_h$ terms.
+\end{proof}
+
+\subsection{Charging ranks of groups of paths}\label{sec:formal}
+
+In \eqref{eq:resolve}, several outer products with the same $g_j$ may
+have dependent columns or rows. We can charge their joint rank. This
+also deals with dependence between paths that skip a level and paths
+that visit a vertex of outdegree one.
+
+The monoid algebra embeds in a polynomial ring with a variable for each
+pair consisting of a coordinate and a prime. Indeed, send $\btag t$ to
+the monomial whose exponent at $(h,p)$ is the valuation of $t_h$ at $p$.
+Unique factorization gives distinct monomials. Let $L$ be the fraction
+field of $K[\mathcal T]$. For a finite family of matrices $M_t$ over
+$K$, define
+\begin{equation}\label{eq:groups}
+ b=\sum_t\frac{\nnz(M_t)}{|t|_\times},\qquad
+ C_{h,g}=\sum_{t:\,t_h=g}M_t\btag t,\qquad
+ c_h=\sum_{g\ge1}g\,\rk_L C_{h,g}.
+\end{equation}
+All sums have finite support. A rank over $L$ retains the formal
+variables in the other coordinates. Substituting $1$ for them before
+taking ranks can lose information.
+
+\begin{theorem}\label{thm:formal}
+For any finite family as in \eqref{eq:groups} and any $\phi$ as at the
+start of this section,
+\begin{equation}\label{eq:formal}
+ \phi\Bigl(\sum_t M_t\Bigr)^d\le b\prod_{h=1}^{d-1}c_h.
+\end{equation}
+For the circuit in \eqref{eq:mark} we have $b\le s_0$ and
+$c_h\le s_h+r_h$. In particular, $d\Phi_d(M)\le b+\sum_hc_h$.
+\end{theorem}
+
+The circuit estimates follow from Lemmas~\ref{lem:mass}
+and~\ref{lem:resolve}. Indeed, $C_{h,g}$ is the sum of precisely
+the terms of \eqref{eq:resolve} with $g_j=g$, each of rank at most
+one over $L$. The last assertion follows by the arithmetic--geometric
+mean inequality. In Figure~\ref{fig:skip} with $\alpha=1$, the lower path contributes one
+entry with mark $(1,1,1)$ and the upper paths give the all-ones block
+with mark $(2,1,1)$. Hence $b=1+4/2=3$ and $(c_1,c_2,c_3)=(3,2,2)$. For $\alpha=-1$, the same support gives
+$b=3$ but the upper block now has rank two, giving $(c_1,c_2,c_3)=(5,3,3)$.
+
+\begin{lemma}\label{lem:extract}
+Let $T$ be a finite set containing all marks with $M_t\ne0$. Then
+\[
+ t_h\,\rk_K M_t\le |T|c_h
+\]
+for every $t$ and $h$.
+\end{lemma}
+
+\begin{proof}
+Take $C=C_{h,t_h}$, of rank $r$ over $L$. Choose $r$ columns of $C$
+spanning its column space and form the matrix $U$ of these columns.
+Write $C=UV$ over $L$. The choice of actual columns ensures that
+$U=\sum_{s\in T} U_s\btag s$ with $U_s$ over $K$.
+
+Extend the $K$-linear operation of extracting the coefficient of
+$\btag t$ from the monoid algebra to a $K$-linear functional $f$ on
+$L$. Apply it entrywise to $C=UV$. Then
+\[
+ M_t=\sum_{s\in T} U_s\, f(\btag s V).
+\]
+Each summand has rank at most $r$ over $K$. Multiplying by $t_h$ and
+using $t_h r\le c_h$ gives the result.
+\end{proof}
+
+\subsection{Removing the cost of extracting coefficients}
+
+\begin{proof}[Proof of Theorem~\ref{thm:formal}]
+For two families $(M_t)$ and $(M'_u)$ index their Kronecker products by
+the product of the marks, adding matrices with the same mark. Thus
+$B_q=\sum_{tu=q}M_t\otimes M'_u$. The cost $b$ is submultiplicative
+under this operation because $\nnz$ is subadditive and multiplicative
+under Kronecker products, and $|tu|_\times=|t|_\times|u|_\times$.
+
+The cost $c_h$ is also submultiplicative. With superscripts denoting the
+families, the identity $\btag t\btag u=\btag{tu}$ gives
+\[
+ C^B_{h,g}=\sum_{ij=g} C^M_{h,i}\otimes C^{M'}_{h,j}.
+\]
+Taking ranks over $L$ and summing with weights $g$ gives the required
+bound.
+\[
+ c_h^B\le\sum_{i,j}ij\,\rk_L C^M_{h,i}\,\rk_L C^{M'}_{h,j}
+          =c_h^M c_h^{M'}.
+\]
+
+Fix a finite set $T$ containing $\mathbf1$ and all marks of the
+original family $(M_t)$. Apply the construction to $k$ copies of
+this family. Let $T_k$ consist of products of $k$ elements of $T$. Recording their multiplicities gives
+\begin{equation}\label{eq:pool}
+ |T_k|\le L_k:=(k+1)^{|T|}.
+\end{equation}
+Write $B_q$ for the resulting coefficients, so that
+$\sum_q B_q=(\sum_t M_t)^{\otimes k}$. The two cost bounds and
+Lemma~\ref{lem:extract} imply
+\[
+ \nnz(B_q)\le b^k|q|_\times,\qquad
+ q_h\,\rk_K B_q\le L_k c_h^k\quad(1\le h<d).
+\]
+Multiply the rank bounds over the interior levels. The product of the
+$q_h$ cancels $|q|_\times$ in the support bound, giving
+\[
+ \phi(B_q)^d\le\nnz(B_q)(\rk_K B_q)^{d-1}
+ \le L_k^{d-1}\left(b\prod_{h=1}^{d-1}c_h\right)^k.
+\]
+By supermultiplicativity and subadditivity,
+$\phi(\sum_t M_t)^k\le\phi(\sum_q B_q)\le\sum_q\phi(B_q)$. There are
+at most $L_k$ summands. Hence
+\[
+ \phi\Bigl(\sum_t M_t\Bigr)^{dk}\le L_k^{2d-1}
+       \left(b\prod_{h=1}^{d-1}c_h\right)^k.
+\]
+Taking $k$th roots and letting $k$ grow proves \eqref{eq:formal}
+by \eqref{eq:pool}. This also proves \eqref{eq:profile} on applying
+the circuit estimates above.
+\end{proof}
+
+The proof takes tensor powers of the marked transfer and thus avoids
+synchronizing paths of different lengths. In the layered case all
+$W_h$ vanish and we recover \eqref{eq:layered}.
+
+\subsection{Direct wires in depth-two Fourier circuits}\label{sec:two}
+
+A depth-two circuit has two kinds of paths. Write its matrix as
+$M=D+QA$, where $D$ collects the direct wires and an inner index of
+$QA$ corresponds to a middle gate. We can take
+$\nnz(D)+\nnz(Q)+\nnz(A)\le S$ by combining parallel wires.
+A large column space for $Q$ reduces the cost of expressing the
+columns of $D$. We quantify this saving before specializing to $F_G$.
+
+\begin{lemma}\label{lem:scaled}
+Let $Q$ have $N$ rows and write $s=\nnz(D)$, $L=\nnz(Q)$ and
+$R'=\nnz(A)$. If every nonzero column of $Q$ has at least $\ell$
+nonzeros, where $\ell$ is a positive rational number, then
+\begin{equation}\label{eq:scaled}
+ \Phi_2(D+QA)^2\le(s/\ell+R')\bigl(L+\ell(N-\rk Q)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\ell=p/q$ for positive integers $p,q$. Give $D$ mark $p$.
+If column $Q_j$ has $b_j>0$ nonzeros, give the outer product of
+$Q_j$ and row $A_j$ mark $qb_j$. Discard the other terms.
+Summing the support sizes divided by the marks gives at most
+$B=s/p+R'/q$.
+
+Give the column vector $Q_j$ weight $qb_j$ and complete the span of
+these vectors to the output space with $N-\rk Q$ vectors of weight
+$p$ each. Their total weight, including the original columns, is
+$C=qL+p(N-\rk Q)$. Every column of a term of mark $t$ lies in the
+span of vectors of weight at least $t$. For $D$ this follows from
+$qb_j\ge p$ for each retained column.
+
+In the $k$th tensor power, multiply both marks and weights across
+the factors. The sum of all terms of mark $t$ has support size at most
+$tB^k$, and its columns lie in the span of at most $C^k/t$ vectors.
+By \eqref{eq:cap} its price is at most $(BC)^{k/2}$.
+The number of marks grows polynomially in $k$ by \eqref{eq:pool}.
+Subadditivity, multiplicativity and passage to $k$th roots give
+$\Phi_2(M)^2\le BC$, which is \eqref{eq:scaled}.
+\end{proof}
+
+We use the submatrix argument of de Wolf~\cite[Theorems~1 and~2]{dW06}
+for Hadamard matrices. Translation of characters supplies the rank
+estimate over any admissible field.
+
+\begin{lemma}\label{lem:rigidity}
+Let $F_G=D+M'$ and $r=\rk M'$. If $0<r\le N/2$, then
+$4r\,\nnz(D)\ge N^2$.
+\end{lemma}
+
+\begin{proof}
+For row and column sets $U,V$, respectively, we have
+\[
+ N\,\rk F_G[U,V]\ge |U||V|.
+\]
+Indeed, the columns in $V$ are independent, so some $|V|$ rows
+are independent on $V$. Multiplying all their indices by the same
+character scales each column by a nonzero scalar. The translated rows
+remain independent, and a uniform translate meets $U$ in $|U||V|/N$
+rows on average.
+
+Now put $s=\nnz(D)$. Choose $2r$ rows containing at most $2rs/N$
+nonzeros of $D$ in total. On these rows at least $N-2rs/N$ columns
+are unchanged. The corresponding submatrix of $F_G$ has rank at most
+$r$, so $Nr\ge 2r(N-2rs/N)$, as claimed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Remove columns of $Q$ with at most one nonzero, adding each
+corresponding outer product to $D$. Its support size is at most that
+of the row removed from $A$, so the cost does not increase.
+Apply Lemma~\ref{lem:scaled} with $\ell=5/4$ to the resulting
+decomposition. The arithmetic--geometric mean inequality and
+$r=\rk(QA)\le\rk Q$ give
+\[
+ 2\Phi_2(F_G)+\tfrac54 r+\tfrac15s\le S+\tfrac54N.
+\]
+For $0<r\le N/2$, Lemma~\ref{lem:rigidity} gives
+$\tfrac54r+\tfrac15s\ge\sqrt{rs}\ge N/2$.
+For $r>N/2$ the first term alone suffices.
+For $r=0$ we have $s=N^2$, so $s/5\ge N/2$ when $N\ge3$.
+Substituting $\Phi_2(F_G)=N^{E_2}$ proves \eqref{eq:two} in these cases.
+When $r=0$ and $N=2$, we have $S\ge4$ and
+$2\cdot2^{E_2}-3/2\le4$ since $E_2\le4/3$.
+\end{proof}
+
+\section{Composition and diagonal weights}\label{sec:series}
+
+An internal separator is a set $B\subseteq V$ meeting every input--output
+path. Its vertices need not be on the same level.
+
+\begin{proposition}\label{prop:sep}
+For a circuit as in Theorem~\ref{thm:profile} with an internal separator
+$B$, the separator gives the following refinement.
+\begin{equation}\label{eq:sep}
+ d\,\Phi_d(M)\le S+\sum_{h=1}^{d-1}\min(r_h,|B\setminus V_h|)
+             \le S+(d-2)|B|.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Consider paths missing level $h$. In the graph with $V_h$ deleted,
+each such path first visits $B$ at a unique vertex $v\in B\setminus V_h$.
+Group its prefixes up to this first visit and all suffixes from $v$
+in this graph. Their outer product has all marks equal to one in
+coordinate $h$. This gives an alternative expansion of the missing
+paths in Lemma~\ref{lem:resolve}. Use the shorter expansion at each
+level and apply the same coefficient estimate. Each $v\in B$ is outside
+$V_h$ at precisely $d-2$ interior levels, proving the second inequality.
+\end{proof}
+
+\begin{theorem}\label{thm:gram}
+Let $M\in K^{n\times a}$ and $F\in K^{a\times m}$ be computed by
+circuits of depths at most $d,e\ge1$ with $S_M,S_F$ wires, respectively.
+For $z\in K^a$ put $D=\D(z)$ and $w=\nnz(z)$. Then
+\begin{align}
+ (d+e)\Phi_{d+e}(MDF)
+    &\le S_M+S_F+(d+e-2)\min(m,n,w),\label{eq:series}\\
+ d\,\Phi_{2d}(MDM^\T)
+    &\le S_M+(d-1)\min(n,w).\label{eq:gram}
+\end{align}
+For fixed dimensions, depths, field and $z$, both additive terms are
+best possible.
+\end{theorem}
+
+\begin{proof}
+Identify the outputs of $F$ with the inputs of $M$ and multiply the
+weights of wires leaving the $i$th common vertex by $z_i$. Delete wires
+whose weights become zero. The two circuits occupy
+consecutive intervals of levels. The $w$ common vertices with $z_i\ne0$
+form a separator on level $e$. The correction at level $e$ is zero and
+at all other interior levels is at most $\min(m,n,w)$, giving
+\eqref{eq:series}. Reversing all wires in a circuit for $M$ computes
+$M^\T$ with the same size and depth. Use it for $F$ and divide by two.
+
+For equality in \eqref{eq:series}, choose $\min(m,n,w)$ indices with
+nonzero $z_i$. Match distinct inputs to these indices and the indices
+to distinct outputs by direct wires. The composite has one nonzero
+per matched row and column. Its price equals the number of these entries
+since invertible diagonal scalings on a tensor leg preserve spectral
+values. For \eqref{eq:gram}, take the same construction with $\min(n,w)$
+matched indices and use the transpose for the other half.
+\end{proof}
+
+\begin{proposition}\label{prop:middle}
+Let $M\in K^{n\times a}$ and $F\in K^{c\times m}$ have circuits of
+depths at most $d,e\ge1$ with $S_M,S_F$ wires, respectively.
+For $B\in K^{a\times c}$ we have
+\begin{equation}\label{eq:middle}
+ \Phi_{d+e+1}(MBF)^{d+e+1}\le\nnz(B)
+ \left(\frac{S_M+S_F+(d+e-2)\min(m,n)}{d+e}\right)^{d+e}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Insert $B$ as a single layer between $F$ and $M$. No wire skips either
+interface level $e$ or $e+1$. In \eqref{eq:profile} the factor at
+level $e$ is exactly $\nnz(B)$. For the other $d+e$ factors apply the
+arithmetic--geometric mean inequality, using the cap $\min(m,n)$ at
+the $d+e-2$ interior levels of the original two circuits.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+  \node at (0,1.95) {Columns of $A$};
+  \node at (5,1.95) {Shared columns per row pair};
+  \node at (10.4,1.95) {$B=A\D(1,-1,1)A^\T$};
+  \foreach \i/\j in {1/1,2/1,2/2,3/2,4/3}
+    \fill[black!13] ({.68*(\j-2)-.34},{.68*(2.5-\i)-.34}) rectangle ++(.68,.68);
+  \foreach \i/\j in {1/1,1/2,2/1,2/2,2/3,3/2,3/3,4/4}
+    \fill[black!13] ({5+.68*(\j-2.5)-.34},{.68*(2.5-\i)-.34}) rectangle ++(.68,.68);
+  \foreach \i/\j in {1/1,1/2,2/1,2/3,3/2,3/3,4/4}
+    \fill[black!13] ({10.4+.68*(\j-2.5)-.34},{.68*(2.5-\i)-.34}) rectangle ++(.68,.68);
+  \foreach \x/\w in {0/1.02,5/1.36,10.4/1.36}{
+    \draw[black!45,step=.68] (\x-\w,-1.36) rectangle (\x+\w,1.36);
+    \foreach \y in {-.68,0,.68}
+      \draw[black!38] (\x-\w,\y)--(\x+\w,\y);
+  }
+  \foreach \x in {-.34,.34,4.32,5,5.68,9.72,10.4,11.08}
+    \draw[black!38] (\x,-1.36)--(\x,1.36);
+  \foreach \row [count=\i] in {{1,0,0},{1,1,0},{0,1,0},{0,0,1}}
+    \foreach \v [count=\j] in \row \node at ({.68*(\j-2)},{.68*(2.5-\i)}) {$\v$};
+  \foreach \row [count=\i] in {{1,1,0,0},{1,2,1,0},{0,1,1,0},{0,0,0,1}}
+    \foreach \v [count=\j] in \row \node at ({5+.68*(\j-2.5)},{.68*(2.5-\i)}) {$\v$};
+  \foreach \row [count=\i] in {{1,1,0,0},{1,0,-1,0},{0,-1,-1,0},{0,0,0,1}}
+    \foreach \v [count=\j] in \row \node at ({10.4+.68*(\j-2.5)},{.68*(2.5-\i)}) {$\v$};
+  \foreach \x in {4.66,10.06}
+    \draw[thick,blue!60!black] (\x,.34) circle[radius=.266];
+  \draw[->,semithick] (1.27,0)--(3.38,0) node[midway,above] {$AA^\T$};
+  \draw[->,semithick] (6.64,0)--(8.76,0) node[midway,above] {$-2A_2 A_2^\T$};
+  \node at (0,-1.92) {$2^2+2^2+1^2=9$};
+  \node at (5,-1.92) {$8$ distinct positions};
+  \node at (10.4,-1.92) {$7$ nonzero entries};
+\end{tikzpicture}
+\caption{Why squared column degrees bound the cost of a single layer.
+Each column of $A$ contributes one ordered pair for every choice of
+two rows in its support, allowing repetition. The middle matrix counts
+these contributions over $\mathbb Z$. Two columns contribute at the
+circled position $(2,2)$. Changing the weight of column $A_2$ from $1$ to $-1$
+cancels the two contributions there. Thus $\nnz(B)=7\le8\le9$.}
+\label{fig:middle}
+\end{figure}
+
+Let $Q$ have $N$ rows and let $A$ have columns $A_i$, with $QA$
+defined. We combine the central factors of the product
+$QA\D(z)A^\T Q^\T$ into a single layer as in
+Figure~\ref{fig:middle}.
+If $Q$ has a circuit of depth at most $d$ with $S_Q$ wires,
+apply \eqref{eq:middle} with $M=Q$, $F=Q^\T$ and
+$B=A\D(z)A^\T$. A nonzero of $B$ must be covered by
+$\supp(A_i)\times\supp(A_i)$ for some $i$. Consequently
+\begin{equation}\label{eq:squares}
+ \Phi_{2d+1}\big((QA)\D(z)(QA)^\T\big)^{2d+1}
+ \le\left(\sum_i\nnz(A_i)^2\right)
+     \left(\frac{S_Q+(d-1)N}{d}\right)^{2d}.
+\end{equation}
+This retains the second moment even for unequal column
+degrees.
+
+\section{Disjointness over an arbitrary field}\label{sec:boolean}
+
+Identify the elements of $\Bits^b$ with subsets of $[b]=\{1,\ldots,b\}$.
+Write $N=2^b$ and $\wt(x)=|x|$ for Hamming weight. We work temporarily
+over the algebraic closure $\overline K$ of $K$. A circuit over $K$
+extends to $\overline K$ with all nonzero positions unchanged. This
+also allows a choice of $c\ne0,1$ when the original field has two
+elements.
+
+\begin{lemma}\label{lem:seed}
+Fix $c\in\overline K\setminus\{0,1\}$ and put
+\[
+ B_c=\begin{pmatrix}1&1\\1&c\end{pmatrix},\qquad
+ H_c=B_c^{\otimes b},\qquad
+ z_y=(c-1)^{\wt(y)}\quad (y\in\Bits^b).
+\]
+Then $\Phi_j(H_c)=N^{E_j}$ for $j\ge2$ over $\overline K$, and
+\begin{equation}\label{eq:zeta}
+ Z_b\D(z)Z_b^\T=H_c,\qquad
+ D_b\D(z)D_b^\T=P H_c P^\T,
+\end{equation}
+where $P$ complements the row index.
+\end{lemma}
+
+\begin{proof}
+Since $c\ne0,1$, the matrix $B_c$ is invertible and has no zero
+entries. For the price system fixed in Section~\ref{sec:price},
+Tomar's degeneration to a weighted swap gives
+$P_{B_c}(L,W)=L+\sqrt{L^2+W^2}$ over $\overline K$
+\cite[Proposition~4.1 and Theorem~4.2]{Tom26}.
+See also~\cite[Fact~17.1(c)]{Ye26b}. Setting $L=1$ and $W=j-1$ gives
+$\Phi_j(B_c)=2^{E_j}$. Multiplicativity gives the formula for $H_c$.
+For $x,x'\in\Bits^b$,
+\[
+ \sum_{y\subseteq x\cap x'}(c-1)^{\wt(y)}
+   =c^{|x\cap x'|}=H_c(x,x').
+\]
+The second identity follows from $D_b=PZ_b$.
+\end{proof}
+
+\begin{corollary}\label{cor:boolean}
+For $M=Z_b$ or $M=D_b$, any circuit over $K$ of depth at most $d\ge1$
+computing $M$ with $S$ wires satisfies
+\begin{equation}\label{eq:boolean}
+ S\ge dN^{E_{2d}}-(d-1)N.
+\end{equation}
+More generally, if $QA=M$ and a circuit of depth at most $d$ computes
+$Q$ using $S_Q$ wires, the following second-moment bound holds.
+\begin{equation}\label{eq:moment}
+ N^{1+\sqrt{1+4d^2}}\le
+ \left(\sum_i\nnz(A_i)^2\right)
+ \left(\frac{S_Q+(d-1)N}{d}\right)^{2d}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Use \eqref{eq:gram} for $M$ and \eqref{eq:squares} for $QA$ with the
+weights in Lemma~\ref{lem:seed}. Permuting rows and columns preserves
+the price, and $(2d+1)E_{2d+1}=1+\sqrt{1+4d^2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degree}]
+Use the depth-one circuit for $Q$, with $S_Q=\nnz(Q)\le Nt$. In
+\eqref{eq:moment} each of the $N$ columns has at most $u$ nonzeros.
+Thus
+\[
+ N^{1+\sqrt5}\le (Nu^2)(Nt)^2=N^3(tu)^2.
+\]
+Dividing by $N^3$ and taking square roots proves \eqref{eq:deg}.
+\end{proof}
+
+For disjointness the layered bound
+$dN^{E_{2d}}$ follows from~\cite[Theorem~17.7]{Ye26b}. Equation
+\eqref{eq:boolean} gives an additive correction when wires may skip
+levels. The different exponent in \eqref{eq:deg} comes from retaining
+the cost of the single middle layer $A\D(z)A^\T$. For general degrees,
+\eqref{eq:moment} with $d=1$ bounds the product of the mean row degree
+of $Q$ and the root mean square column degree of $A$. Bounding two
+arithmetic means requires an additional argument, which we give for
+individual Hamming types in Section~\ref{sec:local}.
+
+\section{Partial match}\label{sec:partial}
+
+The rows of $P_{n,k}$ are binary strings of length $n$. Each column fixes
+one bit at each of $k$ distinct positions, leaving the remaining $n-k$
+bits unspecified. An entry is one if the row agrees with the column at
+all specified positions and zero otherwise. This is the restriction
+of partial match in~\cite{LY26,Ye26a} to exactly $k$ specified bits.
+For a factorization with row set $X$ and column set $Y$, put
+\[
+ \bar t=\frac{\nnz(Q)}{|X|},\qquad \bar u=\frac{\nnz(A)}{|Y|}.
+\]
+For $P_{n,k}$ these denominators are $2^n$ and $\binom nk 2^k$.
+
+\begin{theorem}\label{thm:partial}
+Suppose that $QA=P_{n,k}$ over any field, with $0\le k\le n$. For every
+integer $0\le a\le\min(n,2k)$,
+\begin{equation}\label{eq:partial}
+ \bar t\bar u \ge
+ \frac{2^{\gamma a}}{2\sqrt{1+2^a/3^{n-k}}}.
+\end{equation}
+Here $\gamma=(\sqrt5-2)/2$ as in Theorem~\ref{thm:degree}.
+\end{theorem}
+
+For instance, take $n$ even and $k=n/2$. Fix half the input bits to
+zero. For each subset of the remaining positions, require ones on that
+subset and test enough of the fixed zeros to specify exactly $k$ bits.
+This embeds $Z_{n/2}$, so Theorem~\ref{thm:degree} gives the lower
+bound $2^{\gamma n/2}$ on the product of the maximum degrees. In
+\eqref{eq:partial} we can take $a=\lfloor(n/2)\log_2 3\rfloor$, giving
+\[
+ \log_2(\bar t\bar u)\ge \frac{\gamma\log_2 3}{2}n-O(1)
+   =(0.093539\ldots)n-O(1).
+\]
+
+\subsection{From maximum to mean degrees}
+
+We first prove a form of orbit repair~\cite[Lemma~12.10]{Ye26a} that
+will also apply when only the support is prescribed. Suppose a finite
+group acts transitively on each of two nonempty finite sets $X,Y$ and
+preserves a matrix $P$, so $P(gx,gy)=P(x,y)$. Let $Q,A$ satisfy
+\[
+ \varphi((QA)_{xy})=P(x,y),
+\]
+where $\varphi$ is either the identity or the indicator of a nonzero
+field element. Both maps are multiplicative. In the first case put
+$\lambda=1$. In the second case take $K=\F_{p^r}$, with $p$ prime,
+and put $\lambda=r(p-1)$.
+
+\begin{lemma}\label{lem:mean}
+Over any extension of $K$, let $W,V$ have the same shape with columns
+indexed by $X$, and let $B$ be a square matrix indexed by $Y$. Then
+\begin{equation}\label{eq:mean}
+ \Phi_3\big((WP)B(VP)^\T\big)^3
+ \le \nnz(W)\nnz(B)\nnz(V)(\bar t\bar u)^{2\lambda}.
+\end{equation}
+The price is taken over the extension.
+\end{lemma}
+
+\begin{proof}
+First let $t$ be the largest row degree of $Q$ and $u$ the largest
+column degree of $A$. For the indicator, the identity
+{\postdisplaypenalty=10000
+\begin{equation}\label{eq:frob}
+ \mathbf1[z\ne0]=z^{p^r-1}=\prod_{j=0}^{r-1}(z^{p^j})^{p-1}
+\end{equation}}
+gives an exact factorization $P=Q'A'$ with degrees at most
+$t^\lambda,u^\lambda$. Indeed, each Frobenius power is additive
+and multiplicative. Expand the product of the $\lambda$ sums, using
+tuples of inner indices. Each row and column has at most the stated
+number of nonzero tuples. In the identity case take $Q'=Q,A'=A$.
+Extend scalars and apply \eqref{eq:layered} to
+\[
+ (WQ')\,(A'B{A'}^\T)\,(VQ')^\T .
+\]
+The outer factors have at most $\nnz(W)t^\lambda$ and
+$\nnz(V)t^\lambda$ nonzeros. Each nonzero of $B$ contributes a matrix
+with at most $u^{2\lambda}$ nonzeros. This proves the maximum-degree
+version.
+
+Choose $s,t'$ with $2^s>|X|$ and $2^{t'}>|Y|$. For each $x$, a random
+group element sends $x$ to a row of $Q$ of degree at most $2\bar t$
+with probability at least $1/2$. By a union bound, $s$ translates
+suffice to have such a copy for every row. Concatenate the translated
+factorizations along the inner index, keeping just one cheap copy for
+each row of the left factor. Retain all copies on the right. Every
+resulting entry comes from one translate, so the condition on
+$\varphi$ still holds. The new mean column degree is $s\bar u$.
+Apply the same construction to the transpose with $t'$ translates.
+This gives maximum degrees at most $2t'\bar t$ and $2s\bar u$.
+
+Apply this argument on the $m$th tensor powers with the product group.
+The means become $\bar t^m,\bar u^m$, and $s,t'$ can both be taken
+linear in $m$. Use the maximum-degree bound with $W^{\otimes m}$,
+$B^{\otimes m}$ and $V^{\otimes m}$. Both the price and each support
+size multiply. Taking $m$th roots removes the factor
+$(4st')^{2\lambda/m}$ in the limit.
+\end{proof}
+
+\subsection{Representing many subset tests with the same queries}
+
+Pad each $x\in\Bits^a$ by $n-a$ zero bits, obtaining $\iota x$.
+Let $P=P_{n,k}$ and write $P_\iota$ for the rows indexed by these
+padded strings. We need subset tests of all weights up to $k$, but
+each available query specifies exactly $k$ bits.
+
+\begin{lemma}\label{lem:tree}
+There is a matrix $T$, with rows indexed by queries and columns by
+$b\subseteq[a]$, such that
+\begin{align}
+ (P_\iota T)(x,b)&=\mathbf1[b\subseteq x]\mathbf1[|b|\le k],
+       \label{eq:mask}\\
+ \nnz(T\D(z)T^\T)&\le 2^a+4^a/3^{n-k}\label{eq:tree}
+\end{align}
+for every vector $z$.
+\end{lemma}
+
+\begin{proof}
+Take the column of $T$ to be zero if $|b|>k$. For all remaining
+columns we bound the size of the union of
+$\supp(T_b)\times\supp(T_b)$, which contains the support in
+\eqref{eq:tree} for every $z$.
+
+Read the mask of $b$ in a fixed order. Suppose that $F$ consists of
+the $\ell$ unread positions and $D$ is the set of ones read so far.
+Let $m$ be $n-k$ minus the number of zeros read so far. We stop
+as soon as $m=0$ or $\ell=0$. The invariant is
+\[
+ m+k=|D|+\ell+n-a .
+\]
+If $\ell=0$, test that all positions of $D$ are one and pad the query
+with $k-|D|$ prescribed zeros among the $n-a$ added bits. This costs
+at most one ordered pair of queries.
+
+If $m=0$, the positions in $D\cup F$ together with the added bits
+number exactly $k$. Use queries on precisely these positions. Require
+ones on $D$ and zeros on the added bits. The $2^\ell$ assignments to
+$F$ give one common pool for all remaining masks. To form column $b$,
+sum the queries whose assignment is one on $b\cap F$, with no further
+restriction on $F$. A matching row contributes exactly once.
+All these columns together cost at most $4^\ell$ ordered pairs.
+For example, take $a=n=4$, $k=2$. After reading two zeros, the masks
+$0000,0001,0010,0011$ draw from the same pool of queries
+$\ast\ast00,\ast\ast01,\ast\ast10,\ast\ast11$. The column for
+$0010$ uses the last two queries. The union costs $16$ pairs,
+whereas summing the four separate costs would give $16+4+4+1=25$.
+
+Otherwise branch on the next bit. The one branch has parameters
+$(\ell-1,m)$ and the zero branch $(\ell-1,m-1)$. The cost is at most
+the sum of the two costs. Induction bounds it by
+$2^\ell+4^\ell/3^m$, since
+\[
+ \frac{4^{\ell-1}}{3^m}+\frac{4^{\ell-1}}{3^{m-1}}
+    =\frac{4^\ell}{3^m}.
+\]
+At the root $(\ell,m)=(a,n-k)$. This proves both claims.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:partial}]
+Coordinate permutations and simultaneous bit flips on the strings and
+the specified bits preserve $P$ and act transitively on each index
+set. We can therefore use
+Lemma~\ref{lem:mean}. We give the proof with $\lambda$ as in that
+lemma, including the support case.
+
+Work over $\overline K$ and choose $c\ne0,1$. Put $N=2^a$ and
+$p(x)=\mathbf1[\wt(x)>k]$. Let $\xi(x)$ be $x$ if $p(x)=0$ and
+its bitwise complement otherwise. Since $a\le2k$, we always have
+$\wt(\xi(x))\le k$. For $p\in\Bits$, let $W_p$ select row
+$\iota\xi(x)$ in row $x$ if $p(x)=p$, with all other rows zero.
+Let $V_p$ select row $\iota y$ in row $y$ with coefficient
+$c^{p\wt(y)}$. Put $c_0=c$, $c_1=c^{-1}$ and
+\[
+ B_p=T\D\big((c_p-1)^{|b|}\big)_{b\subseteq[a]} T^\T,
+ \qquad M_p=(W_pP)B_p(V_pP)^\T .
+\]
+By \eqref{eq:mask}, only $b\subseteq \xi(x)\cap y$ contribute in
+row $x$ of $M_{p(x)}$. This makes the cutoff at $k$ automatic.
+Consequently,
+\[
+ (M_0+M_1)(x,y)=c^{p(x)\wt(y)} c_{p(x)}^{|\xi(x)\cap y|}
+   =c^{|x\cap y|}.
+\]
+Thus $M_0+M_1=B_c^{\otimes a}$.
+Now $\sum_p\nnz(W_p)=N$ and $\nnz(V_p)=N$. Using the price of the
+seed, subadditivity, convexity of the cube and Lemma~\ref{lem:mean},
+we obtain
+\begin{align*}
+ N^{1+\sqrt5}
+   &\le 4\sum_p\Phi_3(M_p)^3\\
+   &\le 4N^2\big(N+N^2/3^{n-k}\big)(\bar t\bar u)^{2\lambda}.
+\end{align*}
+The case $\lambda=1$ gives \eqref{eq:partial}. For the indicator over
+$\F_{p^r}$, the same inequality holds with $(\bar t\bar u)^{r(p-1)}$
+on the left of \eqref{eq:partial}.
+\end{proof}
+
+\subsection{Separating a central interval from the two tails}\label{sec:tail}
+
+The estimate \eqref{eq:tree} counts all pairs of assignments at a
+leaf. If we keep only masks of large weight, two assignments used
+by the same mask must have many ones in common. We exploit this
+restriction twice, once for a string and once for its complement.
+A low-rank matrix accounts for the values between these two ranges.
+
+Let $D=\bar t\bar u$ for $P_{n,k}$ in either model of
+Lemma~\ref{lem:mean}, with the corresponding $\lambda$. Write
+$m=n-k$ and take logarithms to base two. For the binary entropy
+$H_2(v)=-v\log_2 v-(1-v)\log_2(1-v)$, let $p_*\in(0,1/2)$ solve
+$H_2(p_*)=(\sqrt5-1)/2$. Such a root exists and is unique since $H_2$ increases
+strictly from zero to one on $[0,1/2]$. Set
+\begin{equation}\label{eq:tailcut}
+ q_*=\tfrac14+\tfrac12p_*,
+ \qquad
+ c_*=\frac{H_2(q_*)+(1-q_*)\log_2 3-1}{\log_2 3}
+      =0.61749213\ldots .
+\end{equation}
+
+\begin{theorem}\label{thm:tail}
+If $k/n\to\xi\in(0,1)$, then
+\begin{equation}\label{eq:rate}
+ \liminf_{n\to\infty}\frac{\lambda\log_2 D}{n}
+ \ge \gamma\min\{2\xi,(1-\xi)/c_*\}.
+\end{equation}
+This is the largest asymptotic lower bound obtainable by choosing the
+parameters in \eqref{eq:tailgeneral} below and solving that
+inequality alone for $D$.
+
+For a finite bound let $y_*=p_* /(1-p_*)$, put
+$R=\log_2(3(n+1))/(-\log_2 y_*)$, and take $a$ to be the largest
+nonnegative multiple of four at most $\min\{2k,(m-R-1)/c_*\}$.
+If such an $a$ exists and $(q_*-1/4)a\ge R$, then
+\begin{equation}\label{eq:tail}
+ D^\lambda\ge\frac{2^{\gamma a}}{\sqrt{2[3(n+1)]^3}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First allow arbitrary integers $0\le a\le n$, $d=\lceil a/2\rceil\le k$
+and $h,w\ge0$ with $h\le d\le2h\le d+w$. We will prove, for
+$0<y\le1\le z$, that
+\begin{equation}\label{eq:tailgeneral}
+ (2^a)^{\sqrt5-1}\le [3(a+1)]^3
+ \max\left\{\left(\frac{(1+y)^a}{y^w}\right)^2,
+ \left(2^a+\frac{(3+z)^a}{3^{n-k}z^h}\right)D^{2\lambda}\right\}.
+\end{equation}
+
+\emph{Counting pairs.}
+Restrict the construction of Lemma~\ref{lem:tree} to masks of weight
+at least $h$. At a node with parameters $(\ell,m')$ and $j$ ones
+already read, the number of ordered query pairs is at most
+\[
+ 2^\ell+\frac{z^j(3+z)^\ell}{3^{m'} z^h}.
+\]
+Indeed, a leaf with $\ell=0$ costs at most one pair. At a leaf with
+$m'=0$, give weight $z$ to a shared one and weight one to each of the
+other three bit pairs. The product of these weights for any pair used
+by one mask is at least $z^{h-j}$. The sum over all pairs is
+$(3+z)^\ell$. At a branch the two bounds add up to the parent bound,
+since reading a zero multiplies the second term by $3/(3+z)$ and
+reading a one multiplies it by $z/(3+z)$.
+
+\emph{Balancing the rows.}
+Write $H(x,x')=c^{|x\cap x'|}$ as in Lemma~\ref{lem:seed}.
+For each $x$ choose a prefix mask $g$, one on an initial segment and
+zero elsewhere, such that $\wt(x\oplus g)=d$. Indeed, the weight
+changes by one as the prefix grows, and the endpoint weights sum to
+$a$. Group the rows by this choice. For each group use
+\[
+ H(x,x')=H(x,g)H(g,\overline{x'})^{-1}
+ H(x\oplus g,x'\oplus g),
+\]
+where $\overline{x'}$ denotes bitwise complementation and $\oplus$
+denotes addition modulo two in each coordinate. The first two factors
+are row and column scalings. Put $u=x\oplus g$, $v=x'\oplus g$ and
+$r=|u\cap v|$. Then $|u\cap\bar v|=d-r$.
+
+\emph{Interpolating the middle.}
+For a sequence $f$ put $B_f(r)=\sum_{j=0}^r\binom rj f_j$.
+There are sequences $f,b,b'$ such that, for $0\le r\le d$,
+\[
+ c^r=B_f(r)+B_b(r)+B_{b'}(d-r),\qquad
+ f_j=0\ (j>w),\qquad b_j=b'_j=0\ (j<h).
+\]
+To see this, interpolate $c^r$ on $d-h,\ldots,d-h+w$ using
+$\binom r0,\ldots,\binom rw$. Taking a forward difference lowers the
+lower index by one. Induction on $w$, fixing the initial value with
+the constant term, therefore works in every characteristic.
+The residual vanishes on $[d-h,h]$. Keep the residual for $r\ge h$
+and put it equal to zero below $h$. The unit lower triangular matrix
+$(\binom rj)_{0\le r,j\le d}$ gives the coefficients $b$.
+Do the same after replacing $r$ by $d-r$ to obtain $b'$. Where the
+two ranges overlap the residual is zero.
+
+\emph{Bounding the price.}
+Let $N=2^a$. In each row group, set all unselected rows to zero
+and include the diagonal scalings above. The matrix for $B_f$ has
+rank at most
+\[
+ \sum_{j=0}^{\min(w,a)}\binom aj\le (1+y)^a/y^w.
+\]
+Indeed, every subset of $u\cap v$ of size at most $w$ contributes
+through a rank-one matrix. By \eqref{eq:cap}, the cube of the price is
+at most $N^2$ times the square of this rank bound. For $B_b$, expand
+over subsets of $u\cap v$ of sizes $h,\ldots,d$. Since $d\le k$, the
+restricted query construction represents this matrix. Its middle
+factor has at most $2^a+(3+z)^a/(3^{n-k}z^h)$ nonzeros by the count
+at the root. The outer selectors in Lemma~\ref{lem:mean} have at most
+$N$ nonzeros each. The same argument with $\bar v$ gives the bound
+for $B_{b'}$.
+
+There are at most $3(a+1)$ summands, so subadditivity bounds
+$\Phi_3(H)$ by $3(a+1)$ times the largest price. Since
+$\Phi_3(H)^3=N^{1+\sqrt5}$, division by $N^2$ gives
+\eqref{eq:tailgeneral}.
+
+\emph{Optimizing the bound.}
+For $0<v<1$ and $b>0$, weighted AM--GM gives
+\begin{equation}\label{eq:tailentropy}
+ \min_{x>0}\{\log_2(b+x)-v\log_2 x\}
+   =H_2(v)+(1-v)\log_2 b,
+ \qquad x_{\min}=\frac{bv}{1-v}.
+\end{equation}
+For $b=1,v=p_*$ the minimizer is $y_*$. For $b=3,v=q_*$
+it is $z_*=3q_*/(1-q_*)\in(1,3)$. At $x=z_*$, replacing
+$q_*$ by $1/2$ strictly decreases the expression, whose minimum
+for $v=1/2$ is $1+\frac12\log_2 3$. Taking $x=1$ gives an upper
+bound of two. Thus $1/2<c_*<1$.
+
+Put $L_a=3\log_2(3(a+1))$. To obtain a bound on $D$ from
+\eqref{eq:tailgeneral}, we must first have
+\begin{equation}\label{eq:tailcenter}
+ L_a+2\big(a\log_2(1+y)-w\log_2 y\big)<(\sqrt5-1)a.
+\end{equation}
+By \eqref{eq:tailentropy} and $y\le1$, this forces $w<p_*a$.
+In particular $a\ge1$. Since $2h\le d+w$ and $d=\lceil a/2\rceil$,
+we have $h\le q_*(a-1)+1$. Applying \eqref{eq:tailentropy} with
+$b=3,v=q_*$ and using $z\ge1$ gives
+\[
+ a\log_2(3+z)-h\log_2 z\ge(a-1)(1+c_*\log_2 3).
+\]
+The second term in the maximum of \eqref{eq:tailgeneral} now yields
+a bound $\lambda\log_2 D\ge s$, where
+\begin{align*}
+ 2s&=(\sqrt5-1)a-L_a-
+     \log_2\left(2^a+\frac{(3+z)^a}{3^m z^h}\right)\\
+   &\le 2\gamma a-\max\{0,(c_*a-m)\log_2 3\}.
+\end{align*}
+Here $L_a\ge1+c_*\log_2 3$. The last expression decreases for
+$a>m/c_*$ since $2\gamma<c_*\log_2 3$. As $a\le2k$, every
+choice therefore gives $s\le\gamma\min\{2k,m/c_*\}$.
+
+\emph{Attaining the rate.}
+Choose $a$ as in the finite bound, set $y=y_*,z=z_*$ and take
+\[
+ d=a/2,\qquad h=\lfloor q_*a-R\rfloor,\qquad w=2h-d.
+\]
+We have $a/4\le h\le d$, $d\le k$ and $c_*a+R+1\le m$, so
+$a\le n$. Since $w\le p_*a-2R$, the left side of
+\eqref{eq:tailcenter} is at most
+$(\sqrt5-1)a+L_a-4\log_2(3(n+1))$, as required.
+Also $q_*a-h<R+1$ and $z_*<3$, so
+\[
+ a\log_2(3+z_*)-h\log_2 z_*-m\log_2 3
+ \le a+(c_*a+R+1-m)\log_2 3\le a.
+\]
+Thus the query cost in \eqref{eq:tailgeneral} is at most $2^{a+1}$,
+giving \eqref{eq:tail}. Since $R=O(\log n)$, the chosen $a$
+exists for all large $n$ and $a/n\to\min\{2\xi,(1-\xi)/c_*\}>0$.
+Hence $(q_*-1/4)a\ge R$ eventually. Taking logarithms in
+\eqref{eq:tail} proves \eqref{eq:rate} and attains the upper
+limit on $s/n$.
+\end{proof}
+
+The bound in \eqref{eq:rate} peaks at $\xi=1/(1+2c_*)$ and equals
+$\gamma/(2c_*)=0.09557529\ldots$ at $\xi=1/2$.
+Figure~\ref{fig:rate} shows the two constraints on $a$.
+For finite $n$, \eqref{eq:partial} can be stronger.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=11.8cm,y=41cm,>=Stealth,font=\small]
+  \pgfmathsetmacro{\gam}{(sqrt(5)-2)/2}
+  \pgfmathsetmacro{\cutoff}{0.617492137}
+  \coordinate (peak) at ({1/(1+2*\cutoff)},{2*\gam/(1+2*\cutoff)});
+  \coordinate (half) at (.5,{\gam/(2*\cutoff)});
+  \fill[blue!6] (0,0)--(peak)--(1,0)--(.5,{\gam/2})--cycle;
+  \foreach \v in {.05,.10}{
+    \draw[black!22] (0,\v)--(1,\v);
+    \draw (0,\v)--(-.008,\v) node[left] {$0\v$};
+  }
+  \draw[->] (0,0)--(1.035,0);
+  \draw[->] (0,0)--(0,.128);
+  \foreach \x in {0,.25,.5,.75,1}
+    \draw (\x,0)--(\x,-.002);
+  \foreach \x/\lab in {0/0,.25/{1/4},.5/{1/2},.75/{3/4},1/1}
+    \node[below=2pt] at (\x,0) {$\lab$};
+  \node[below] at (.5,-.0135) {Specified fraction $\xi=\lim k/n$};
+  \node[right] at (.016,.122) {Lower bound on $\liminf\,\lambda\log_2 D/n$};
+  \draw[densely dotted] (.5,{.5*\gam})--(half);
+  \draw[black!75,dashed,semithick] (0,0)--(.5,{\gam/2})--(1,0);
+  \draw[blue!65!black,line width=1.2pt] (0,0)--(peak)--(1,0);
+  \node[above left=1pt,blue!65!black] at (.255,{.51*\gam}) {$2\gamma\xi$};
+  \node[above right=1pt,blue!65!black,fill=white,inner sep=1.5pt] at (.742,{.258*\gam/\cutoff}) {$\gamma(1-\xi)/c_*$};
+  \fill[blue!65!black] (peak) circle (1.9pt);
+  \draw[thin] (peak)--(.54,.119)--(.575,.119) node[right] {Peak at $\xi=0.447430\ldots$};
+  \fill[blue!65!black] (half) circle (1.9pt);
+  \draw[thin] (half)--(.591,.086)--(.63,.086) node[right,fill=white,inner sep=1.8pt] {$0.095575\ldots$ at $\xi=1/2$};
+  \draw[thin] (.5,{.5*\gam})--(.5,.038) node[below,align=center,inner sep=1pt]
+    {Direct embedding\\$\gamma\min\{\xi,1-\xi\}$};
+\end{tikzpicture}
+\caption{Partial match with a fraction $\xi$ of the bits specified.
+For the product $D$ of the mean row and column degrees, the solid
+line bounds $\liminf_{n\to\infty}\lambda\log_2(D)/n$ from below
+as in \eqref{eq:rate}. Here $\gamma=(\sqrt5-2)/2$,
+$\lambda=1$ for exact factorizations and $\lambda=e(p-1)$ for support
+over $\F_{p^e}$. The rising segment is limited by the specified bits
+and the falling segment by the unspecified bits. The dashed line uses
+the degree bound for a single embedded subset matrix.}
+\label{fig:rate}
+\end{figure}
+
+For the dashed line in Figure~\ref{fig:rate}, let $b=\min(k,n-k)$.
+Vary $b$ bits and fix the rest to zero. A query asking for ones on a
+subset of these bits can be padded to size $k$ with fixed zeros.
+This embeds $Z_b$. Use Lemma~\ref{lem:translate} below and the
+tensor-power argument of Theorem~\ref{thm:slice} to obtain
+$D^\lambda\ge 2^{\gamma b}$.
+
+\section{Bounds for individual Hamming types}\label{sec:local}
+
+A lower bound on a whole matrix may say little about a specified
+submatrix. Ye~\cite[Question~10.17]{Ye26a} asks for degree bounds at
+individual pairs of types. We consider two such families. In both, the
+rows are strings of weight $i$ in $\Bits^n$. A partial match column
+specifies $r$ zeros and $s$ ones. A disjointness column is a set of size
+$j$ and amounts to specifying $r=j$ zeros and no ones.
+
+\begin{samepage}
+\begin{theorem}\label{thm:slice}
+Suppose $s\le i$ and $r\le n-i$, and put
+\[
+ a=\min(i-s,n-i-r,r+s).
+\]
+For an exact factorization of this partial match block over any field,
+\[
+ \bar t\bar u\ge 2^{\gamma a}.
+\]
+For a factorization with the prescribed support over $\F_{p^e}$,
+$(\bar t\bar u)^{e(p-1)}\ge 2^{\gamma a}$. For the disjointness block
+with $i+j\le n$ take $a=\min(i,j,n-i-j)$.
+\end{theorem}
+\end{samepage}
+
+\begin{proof}
+We embed $D_a$. Reserve $r+s$ positions whose row bits are fixed to
+$r$ zeros and $s$ ones. Assign one distinct reserved position to each
+$t\in[a]$. For a row indexed by $x\in\Bits^a$, use $a$ further pairs
+of positions, placing $(x_t,1-x_t)$ in pair $t$. Fill the remaining
+positions with $i-s-a$ ones and $n-i-r-a$ zeros.
+
+For a column indexed by $y\in\Bits^a$, start by testing all reserved
+bits. Whenever $y_t=1$, move its assigned test to pair $t$, using the
+first position for a zero test and the second for a one test. The
+moved test succeeds exactly if $x_t=0$. Thus every row and column
+has its required type and the submatrix is $D_a$.
+
+Coordinate permutations act transitively on each index set. For
+the $m$th tensor power, first apply the two orbit repairs from
+Lemma~\ref{lem:mean} to the full block. Restrict to the embedded
+$D_a^{\otimes m}=D_{am}$. The maximum degrees are now bounded by
+$O(m)\bar t^m$ and $O(m)\bar u^m$. In the support case apply
+\eqref{eq:frob} with $\lambda=e(p-1)$, and otherwise take $\lambda=1$.
+Theorem~\ref{thm:degree} gives
+$2^{\gamma am}\le(O(m^2)(\bar t\bar u)^m)^\lambda$.
+Taking roots proves the result.
+\end{proof}
+
+For example, take $4\mid n$ and $i=j=n/4$. This is the block
+in Ye's reduction for Subset Sum~\cite[Proposition~11.14]{Ye26a}.
+If the two maximum degrees are at most $2^{(\ell+o(1))n}$ and
+$2^{(r+o(1))n}$, Theorem~\ref{thm:slice} gives
+\[
+ \frac{\ell+r}{2}\ge \frac{\gamma}{8\lambda},
+\]
+where $\lambda=1$ for exact factorizations and $\lambda=e(p-1)$
+for the prescribed support over $\F_{p^e}$. The bound follows by
+taking logarithms along multiples of four. Even for $\lambda=1$
+the lower bound is $0.014754\ldots$, below the threshold
+$\tfrac34\log_2 3-1=0.188721\ldots$ in that reduction.
+
+\subsection{A second embedding for disjointness}
+
+For large $i,j$, it is useful to retain all possible bit assignments
+in each partial match query. We first record how an embedding affects
+the two means.
+
+\begin{lemma}\label{lem:translate}
+Suppose a finite group preserves a matrix or its support and acts
+transitively on rows and on columns. Given row and column lists of
+positive lengths, there is a simultaneous translate of the lists for
+which the product of the two restricted mean degrees is at most the
+original product.
+\end{lemma}
+
+\begin{proof}
+Let $t_g,u_g$ be the two means for a uniform group element $g$. By
+transitivity their expectations are $\bar t,\bar u$. Cauchy--Schwarz
+gives $\mathbb E\sqrt{t_gu_g}\le\sqrt{\bar t\bar u}$. At least one
+translate attains a value no larger than this upper bound.
+\end{proof}
+
+\begin{proposition}\label{prop:pair}
+Let $n=2i+m$ and $j=k+m$ with $m\ge0$ and $0\le k\le i$. On the
+disjointness block of weights $i,j$, for every $0\le a\le\min(i,2k)$,
+\[
+ (\bar t\bar u)^\lambda\ge
+ \frac{2^{\gamma a}}{2\sqrt{1+2^a/3^{i-k}}},
+\]
+where $\lambda=1$ in the exact model and $\lambda=e(p-1)$ in the
+support model over $\F_{p^e}$.
+\end{proposition}
+
+\begin{proof}
+Partition the ground set into $i$ pairs $(t,0),(t,1)$ and $m$ extra
+positions. For $x\in\Bits^i$ the row takes $(t,x_t)$ in every pair.
+A query specifying $y_t$ on a set of $k$ coordinates gives the column
+consisting of $(t,1-y_t)$ on those coordinates and all $m$ extra
+positions. The sets are disjoint precisely when the query agrees with
+$x$. This embeds $P_{i,k}$. Apply Lemma~\ref{lem:translate} to coordinate
+permutations and use Theorem~\ref{thm:partial} and its support version.
+\end{proof}
+
+\section{Factorizations with the support of disjointness}\label{sec:support}
+
+We return to $D_n$ and allow a different nonzero value at each
+disjoint pair, as in~\cite[Question~10.15]{Ye26a}.
+Williams~\cite[Theorem~2]{Wil26} reports an exponential lower bound
+over every field on the minimum number of terms
+$a(x)b(y)\mathbf1[f(x)=g(y)]$ needed to realize this support.
+This minimum is the support spiky rank. If the maximum row degree
+of $Q$ is $t$ and the maximum column degree of $A$ is $u$, then
+$QA$ is a sum of at most $tu$ such terms. List the nonzero positions
+of each row and column, padding with zero coefficients. Each pair
+of list positions contributes one term, with the equality test
+matching the two inner indices.
+
+We pass from bounds on submatrices to the total number of nonzeros
+by averaging on Hamming layers. We first give a bound uniform over
+all fields. We then use the interpolation argument of
+Section~\ref{sec:tail} to obtain a second bound that depends on the
+field size.
+
+\subsection{An estimate uniform over all fields}
+
+\begin{theorem}\label{thm:any}
+Let $Q,A$ be matrices over an arbitrary field such that $(QA)_{xy}\ne0$
+exactly when $x,y\subseteq[n]$ are disjoint. Put
+\[
+ g=\frac{(4096/27)^{1/\sqrt2}}{32},\qquad b=g^{1/6},
+ \qquad B=b+b^{-1}.
+\]
+Then $B>2.0002$ and
+\begin{equation}\label{eq:any}
+ \nnz(Q)\nnz(A)\ge B^{2n},\qquad \nnz(Q)+\nnz(A)\ge 2B^n.
+\end{equation}
+\end{theorem}
+
+We use the following special case of the degree estimate in the proof
+of Williams~\cite[Lemma~3.1]{Wil26}. See also Tomar~\cite[pp.~76--77]{Tom26}.
+View the support of a matrix as a bipartite graph. A color class is an
+\emph{induced matching} if, for any two distinct edges of that color,
+their four endpoints induce just those two edges.
+
+\begin{lemma}\label{lem:colors}
+Suppose that the support of $M\in K^{X\times Z}$ has $e$ edges,
+all column degrees are equal, and its edges can be colored with $C$
+colors so that each color class is an induced matching. Then
+\begin{equation}\label{eq:squarecolor}
+ e^\alpha\le\Phi_2(M)\sqrt C,\qquad \alpha=(2+\sqrt2)/4.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We may assume $e>0$. We use the planar price on the unit square in
+Section~\ref{sec:price}. We recall the two geometric rules
+of~\cite[Proposition~5.2 and Theorem~5.3]{Ope26b}.
+Sharing a label with $h$ possible values on two or three sites costs
+the base-two logarithm of $h$ times the distance or the semiperimeter,
+respectively. Copying a common label from two sites to a third costs
+at most the increase in this quantity. The spectral value on the
+square is two raised to half the price.
+
+Start with $C_M$, whose top and bottom sites both carry $x$ on the
+left and $z$ on the right. Share a color between the bottom sites at
+cost $\log_2 C$. Each bottom site maps its vertex and color to the
+unique incident edge of that color, or to zero if there is none.
+If both maps give an edge, these edges have the same color and
+$(x,z)$ is present. The induced matching condition makes both edges
+equal to $(x,z)$. Conversely, every edge survives for exactly one
+color. At the bottom left multiply by $M_{xz}^{-1}$ to cancel its
+coefficient.
+
+The top right and bottom left now share $z$. Copy $z$ to the top left,
+at cost at most $(2-\sqrt2)\log_2|Z|/2$. The result is a direct sum
+indexed by $z$ on all four sites. In the summand for $z$, the other
+three sites besides the top right share the choice of one of the
+$d_z$ neighbors of $z$. This triangle has semiperimeter
+$(2+\sqrt2)/2$, so the summand has spectral value $d_z^\alpha$.
+Additivity and monotonicity give
+\[
+ \sum_{z\in Z}d_z^\alpha
+ \le \Phi_2(M)\sqrt C\,|Z|^{1-\alpha}.
+\]
+Since $d_z=e/|Z|$ for every $z$, this proves \eqref{eq:squarecolor}.
+\end{proof}
+
+\begin{lemma}\label{lem:quarter}
+Let $QA$ have the support of $P_{m,k}$ over any field, and let
+$D=\bar t\bar u$ be the product of its two mean degrees. Then
+\begin{equation}\label{eq:matchcolor}
+ \left(2^m\binom mk\right)^{1/\sqrt2}\le 2^{m+k}D.
+\end{equation}
+In particular, $g^t\le(4t+1)D$ when $m=4t$ and $k=t$.
+\end{lemma}
+
+\begin{proof}
+Write a query as $(S,a)$, where $|S|=k$ and $a\in\Bits^S$.
+Give the edge from $x$ to $(S,x|_S)$ color $x\oplus\mathbf1_S$.
+For $k\ge1$ this is the binary case of Scheme~2 of Shangguan,
+Zhang and Ge~\cite[Section~V]{SZG18}, with the specified bits in
+the column labels complemented. For its interpretation as an edge
+coloring see~\cite[Theorem~2]{YTCC18}.
+
+Indeed, suppose two edges with rows $x,y$ and masks $S,T$ have the
+same color. If $x|_T=y|_T$, equality of the colors on $T$ forces
+$T\subseteq S$. Thus $S=T$ and $x=y$. Each color class is an induced
+matching, including when $k=0$.
+
+There are $e=2^m\binom mk$ edges and $2^m$ colors, and each column has
+degree $2^{m-k}$. By Lemma~\ref{lem:colors} and \eqref{eq:layered},
+\[
+ e^{2\alpha}\le 2^m\Phi_2(QA)^2
+ \le 2^m\nnz(Q)\nnz(A)=2^{m+k}eD.
+\]
+This gives \eqref{eq:matchcolor}. A largest term of
+$(3+1)^{4t}$ is $\binom{4t}t3^{3t}$. Hence $(4096/27)^t\le(4t+1)e$,
+and the last claim follows since $(4t+1)^{1/\sqrt2}\le4t+1$.
+\end{proof}
+
+We will use the same binomial estimate twice. Write $L=\nnz(Q)$
+and $R=\nnz(A)$ for the full factorization of the disjointness support.
+
+\begin{lemma}\label{lem:tilt}
+Fix $1<z$ with $z^2\le5/4$. Suppose for the factorization and all
+its tensor powers, with $n,L,R$ denoting the respective parameters, that
+\begin{equation}\label{eq:band}
+ \left(\binom ni z^{n-2i}\right)^2\le LR
+ \qquad(4n/9\le i\le n/2).
+\end{equation}
+Then $LR\ge(z+z^{-1})^{2n}$.
+\end{lemma}
+
+\begin{proof}
+For $18\mid n$, a largest term of
+$(z+z^{-1})^n=\sum_{i=0}^n\binom ni z^{n-2i}$ lies in this range.
+Indeed, the ratio of term $i+1$ to term $i$ is
+$(n-i)/((i+1)z^2)$. It exceeds one below $4n/9$ and is less than
+one from $n/2$ onwards. Thus $(z+z^{-1})^{2n}\le(n+1)^2 LR$.
+Apply this estimate to the $18u$th tensor power, take $18u$th
+roots and let $u$ tend to infinity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:any}]
+Fix $i$ in \eqref{eq:band} and put $j=n-2i$, so $i\ge4j$.
+For $u\ge1$ take the $3u$th tensor power and restrict both sides
+to sets of size $3ui$. Put $t=uj$. This block contains the support
+of $P_{4t,t}$ as a submatrix. Use a pair of positions for each of
+the $4t$ bits as in Proposition~\ref{prop:pair}. Complete each row
+and column to size $3ui$ using disjoint sets of $3ui-4t$ and
+$3ui-t$ additional positions, respectively. This uses
+$8t+(3ui-4t)+(3ui-t)=3un$ positions.
+
+Lemma~\ref{lem:translate} applied to the block and
+Lemma~\ref{lem:quarter} give
+\[
+ g^{uj}\le(4uj+1)\frac{(LR)^{3u}}{\binom{3un}{3ui}^2}
+ \le(4uj+1)\left(\frac{LR}{\binom ni^2}\right)^{3u}.
+\]
+The last inequality counts sets that choose $i$ positions in each
+of $3u$ blocks of length $n$. Taking $3u$th roots and letting
+$u\to\infty$ gives \eqref{eq:band} with $z=b$.
+The argument applies to every tensor power, since both the support
+condition and the field are preserved.
+
+For the numerical bounds, $70/99<1/\sqrt2<5/7$ gives
+$1.01425<b$ and $b^2<5/4$ by raising to integer powers.
+Thus $B>1.01425+1/1.01425>2.0002$.
+Lemma~\ref{lem:tilt} gives the product bound and the
+arithmetic--geometric mean inequality gives the sum bound.
+\end{proof}
+
+\subsection{A refinement over finite fields}
+
+\begin{theorem}\label{thm:support}
+Suppose that $Q,A$ are matrices over $\F_{p^e}$, $p$ prime, and that
+$(QA)_{xy}\ne0$ if and only if $x$ and $y$ are disjoint. Set
+\[
+ \lambda=e(p-1),\qquad z=2^{\gamma/(2c_*\lambda)} .
+\]
+Then
+\begin{align}
+ \nnz(Q)\nnz(A)&\ge (z+z^{-1})^{2n},\label{eq:totalproduct}\\
+ \nnz(Q)+\nnz(A)&\ge 2(z+z^{-1})^n.\label{eq:total}
+\end{align}
+Thus the total is superlinear in $N=2^n$ for every fixed finite
+field.
+\end{theorem}
+
+Over $\F_3$, \eqref{eq:total} gives $2N^{1.00079131\ldots}$.
+Over $\F_2$, the support determines every entry. Complementing the
+row index gives $Z_n$, so the layered bound
+of Ye~\cite[Theorem~17.7]{Ye26b} gives
+$\nnz(Q)+\nnz(A)\ge 2N^{E_4}$ for this two-factor product.
+
+\begin{proof}
+We verify \eqref{eq:band} for every $4n/9\le i\le n/2$.
+Put $j=n-2i$. If $j=0$, the block of weights $i,i$ has the support
+of a permutation matrix, proving \eqref{eq:band}. Otherwise
+$i\ge4j>0$. Take the $u$th tensor power of the full factorization
+and restrict both sides to weight $ui$. The embedding in the proof of
+Proposition~\ref{prop:pair} and Lemma~\ref{lem:translate} give a support representation of $P_{ui,u(i-j)}$ with
+mean-degree product $D_u$ satisfying
+\[
+ D_u\le\frac{(LR)^u}{\binom{un}{ui}^2}
+     \le\left(\frac{LR}{\binom ni^2}\right)^u.
+\]
+We use the full tensor power before taking the weight restriction.
+A power of $P_{i,i-j}$ alone would require exactly $i-j$ specified
+bits in each block. With $ui$ positions, the length $a$ chosen in
+Theorem~\ref{thm:tail} satisfies $a/u\to\min\{2(i-j),j/c_*\}$.
+Thus \eqref{eq:tail} gives
+\[
+ \lambda\log_2\frac{LR}{\binom ni^2}
+ \ge\liminf_{u\to\infty}\frac{\lambda\log_2 D_u}{u}
+ \ge\gamma\min\{2(i-j),j/c_*\}=\gamma j/c_*,
+\]
+since $c_*>1/2$. This proves \eqref{eq:band}.
+
+Since $\gamma<1/8$ and $c_*>1/2$, we have $1<z^2\le2^{1/4}<5/4$.
+Applying Lemma~\ref{lem:tilt} gives \eqref{eq:totalproduct}, and
+the arithmetic--geometric mean inequality gives \eqref{eq:total}.
+\end{proof}
+
+The following optimality statement for the lift in \eqref{eq:frob}
+also follows from the functional-degree estimates of Aichinger and
+Moosbauer~\cite[Lemmas~6.1 and~12.1(2)]{AM21}.
+
+\begin{proposition}\label{prop:additive}
+In a representation of $\mathbf1[z\ne0]$ over $\F_{p^e}$ as a linear
+combination of products of additive maps $\F_{p^e}\to\F_{p^e}$,
+the minimum possible maximum number of factors in a product is
+$e(p-1)$.
+\end{proposition}
+
+\begin{proof}
+Equation~\eqref{eq:frob} attains this number. Conversely, choose a basis
+of the field over $\F_p$. An additive map is linear in the $e$ prime-field
+coordinates. In a product of fewer than $e(p-1)$ such maps, every
+monomial has some coordinate of degree below $p-1$. Summing over this
+coordinate gives zero, including for degree zero. Hence the sum of the
+represented function over the field is zero. The required sum is
+$p^e-1=-1$, a contradiction.
+\end{proof}
+
+{\small
+\begin{thebibliography}{99}\raggedright
+\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
+\bibitem{AM21} E.~Aichinger and J.~Moosbauer. Chevalley--Warning type
+  results on abelian groups. \emph{J.\ Algebra}, 569:30--66, 2021.
+  \href{https://doi.org/10.1016/j.jalgebra.2020.10.033}{doi:10.1016/j.jalgebra.2020.10.033}.
+\bibitem{AGP23} J.~Alman, Y.~Guan and A.~Padaki. Smaller low-depth circuits
+  for Kronecker powers. In \emph{Proc.\ 34th ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 4159--4187, 2023.
+  \href{https://doi.org/10.1137/1.9781611977554.ch160}{doi:10.1137/1.9781611977554.ch160}.
+\bibitem{Alm21} J.~Alman. Kronecker products, low-depth circuits, and matrix
+  rigidity. \emph{SIAM J.\ Comput.}, 55(4):STOC21-271--STOC21-312, 2026.
+  \href{https://doi.org/10.1137/21M1443339}{doi:10.1137/21M1443339}.
+\bibitem{AL25} J.~Alman and B.~Li. Kronecker powers, orthogonal vectors, and
+  the asymptotic spectrum. In \emph{Proc.\ 66th IEEE Symposium on Foundations
+  of Computer Science (FOCS)}, pages 1411--1441, 2025.
+  \href{https://doi.org/10.1109/FOCS63196.2025.00074}{doi:10.1109/FOCS63196.2025.00074}.
+\bibitem{JS13} S.~Jukna and I.~Sergeev. Complexity of linear Boolean
+  operators. \emph{Foundations and Trends in Theoretical Computer Science},
+  9(1):1--123, 2013.
+  \href{https://doi.org/10.1561/0400000063}{doi:10.1561/0400000063}.
+\bibitem{Code} R.~Kawada. Lean formalization accompanying
+  \href{https://github.com/meteosimaji/lower-bounds-for-unlayered-bounded-depth-linear-circuits/tree/6534206c496312707a2e0242df3ecd23dcf52d3b}{\emph{Lower bounds for unlayered bounded-depth linear circuits}}, v1.0.0, commit \texttt{6534206c4963}, 2026.
+\bibitem{LY26} B.~Li and L.~Ye. Subset Sum via Partial Match. Preprint,
+  \href{https://arxiv.org/abs/2610.10446v2}{arXiv:2610.10446v2}, 2026.
+\bibitem{Mathlib} The mathlib Community. The Lean mathematical library. In
+  \emph{Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs
+  and Proofs (CPP)}, pages 367--381, 2020.
+  \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{met26} meteosimaji (R.~Kawada). Formalize log-free Fourier wire
+  bounds. \href{https://github.com/ObuchiYuki/fourier-bounded-depth/pull/1}{Pull
+  request~1, \texttt{ObuchiYuki/fourier-bounded-depth}}, 2026.
+\bibitem{Lean4} L.~de Moura and S.~Ullrich. The Lean~4 theorem prover and
+  programming language. In \emph{Automated Deduction -- CADE 28}, volume 12699
+  of \emph{Lecture Notes in Computer Science}, pages 625--635, 2021.
+  \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{Obu26} Y.~Obuchi. Bounded-depth linear circuits for finite Fourier
+  transforms: Every fixed depth needs $N^{1+\Omega(1/d^2)}$ wires.
+  \href{https://github.com/ObuchiYuki/fourier-bounded-depth/tree/v1.0.1}{Research
+  note with Lean formalization}, version 1.0.1, 2026.
+  \href{https://doi.org/10.5281/zenodo.24646491}{doi:10.5281/zenodo.24646491}.
+\bibitem{Ope26a} OpenAI. The logarithmic exponent of finite Fourier
+  transforms. Preprint, 24 November 2026.
+  \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{OpenAI preprint archive}.
+\bibitem{Ope26b} OpenAI. Euclidean geometry in the asymptotic spectrum of
+  tensors. Preprint, 24 November 2026.
+  \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{OpenAI preprint archive}.
+\bibitem{OpeLean} OpenAI. Lean library,
+  \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/lean}{\texttt{openai/math}, commit \texttt{3344da5}}, 2026.
+\bibitem{Pud94} P.~Pudl\'ak. Communication in bounded depth circuits.
+  \emph{Combinatorica}, 14(2):203--216, 1994.
+  \href{https://doi.org/10.1007/BF01215351}{doi:10.1007/BF01215351}.
+\bibitem{SZG18} C.~Shangguan, Y.~Zhang and G.~Ge. Centralized coded caching
+  schemes: A hypergraph theoretical approach. \emph{IEEE Trans.\ Inform.\
+  Theory}, 64(8):5755--5766, 2018.
+  \href{https://doi.org/10.1109/TIT.2018.2847679}{doi:10.1109/TIT.2018.2847679}.
+  \href{https://arxiv.org/abs/1608.03989v1}{arXiv:1608.03989v1}.
+\bibitem{Str88} V.~Strassen. The asymptotic spectrum of tensors. \emph{J.
+  Reine Angew.\ Math.}, 384:102--152, 1988.
+  \href{https://doi.org/10.1515/crll.1988.384.102}{doi:10.1515/crll.1988.384.102}.
+\bibitem{Tom26} T.~S.~Tomar. Lower bounds for inner product and Kronecker
+  powers: composite moduli, threshold gates, and linear circuits of every
+  depth. Preprint, \href{https://arxiv.org/abs/2612.00720v7}{arXiv:2612.00720v7}, 2026.
+\bibitem{Val77} L.~G.~Valiant. Graph-theoretic arguments in low-level
+  complexity. In \emph{Mathematical Foundations of Computer Science (MFCS)},
+  volume~53 of \emph{Lecture Notes in Computer Science}, pages 162--176, 1977.
+  \href{https://doi.org/10.1007/3-540-08353-7_135}{doi:10.1007/3-540-08353-7\_135}.
+\bibitem{Wil26} R.~Williams. \href{https://people.csail.mit.edu/rrw/ai-findings/spiky-blocky-relu-rank.pdf}{Exponential
+  spiky, blocky, and ReLU rank lower bounds for disjointness and inner
+  product}. Manuscript, 13 December 2026.
+\bibitem{dW06} R.~de Wolf. Lower bounds on matrix rigidity via a quantum
+  argument. In \emph{Automata, Languages and Programming (ICALP)}, Part~I,
+  volume~4051 of \emph{Lecture Notes in Computer Science}, pages 62--71, 2006.
+  \href{https://doi.org/10.1007/11786986_7}{doi:10.1007/11786986\_7}.
+\bibitem{xin26} xingzhicn. A square-price lower bound for depth-two Fourier
+  circuits. In \href{https://github.com/xingzhicn/mathematical-conjectures/blob/0fbb9796bc9cd907cb558c3b0483583e61bea5b8/problems/04-rigidity-and-range-sums.md}{\emph{Matrix rigidity and static range sums}},
+  25 November 2026, commit \texttt{0fbb979}.
+\bibitem{YTCC18} Q.~Yan, X.~Tang, Q.~Chen and M.~Cheng. Placement delivery
+  array design through strong edge coloring of bipartite graphs.
+  \emph{IEEE Commun.\ Lett.}, 22(2):236--239, 2018.
+  \href{https://doi.org/10.1109/LCOMM.2017.2765629}{doi:10.1109/LCOMM.2017.2765629}.
+  \href{https://arxiv.org/abs/1609.02985v1}{arXiv:1609.02985v1}.
+\bibitem{Ye26a} L.~Ye. New perspectives on depth-2 linear circuits.
+  Preprint, \href{https://arxiv.org/abs/2612.05835v1}{arXiv:2612.05835v1}, 2026.
+\bibitem{Ye26b} L.~Ye. Depth--size tradeoffs for the Walsh--Hadamard
+  transform. Preprint, \href{https://arxiv.org/abs/2612.27217v1}{arXiv:2612.27217v1}, 2026.
+\end{thebibliography}}
+
+\clearpage\appendix
+\section{Index of Lean declarations}\label{sec:index}
+\noindent\href{https://github.com/meteosimaji/lower-bounds-for-unlayered-bounded-depth-linear-circuits/tree/6534206c496312707a2e0242df3ecd23dcf52d3b/lean}{\texttt{FourierEndpoint.WireNetwork}}~\cite{Code}\quad Lean~4~\cite{Lean4}\quad Mathlib~\cite{Mathlib}\quad\href{https://github.com/meteosimaji/lower-bounds-for-unlayered-bounded-depth-linear-circuits/tree/6534206c496312707a2e0242df3ecd23dcf52d3b}{\texttt{6534206c4963}}
+\par\medskip
+{\footnotesize\renewcommand{\arraystretch}{1.22}
+\noindent\begin{tabular}{@{}p{.172\linewidth}@{\hspace{.018\linewidth}}p{.81\linewidth}@{}}
+\toprule
+Result & Lean declarations \\
+\midrule
+Theorem~\ref{thm:main} & \raggedright \leanat{WireSharpMain}{74}{\leanref{Unleveled.endpoint\_lower}},
+\leanat{WireMatching}{207}{\leanref{Unleveled.rectangular\_error\_iff}} \tabularnewline
+Corollary~\ref{cor:fourier} & \raggedright \leanat{WireSharpMain}{80}{\leanref{Unleveled.fourier\_endpoint}},
+\leanat{WireSharpMain}{88}{\leanref{Unleveled.walsh\_endpoint}},
+\leanat{WireRatioLimit}{83}{\leanref{Spectral.varying\_depth\_iff}},
+\leanat{WireRatioLimit}{112}{\leanref{Spectral.critical\_depth}} \tabularnewline
+Theorem~\ref{thm:two} & \raggedright \leanat{WireCharacterTwo}{34}{\leanref{Unleveled.fourier\_two}},
+\leanat{WireCharacterTwo}{41}{\leanref{Unleveled.walsh\_two}},
+\leanat{WireTable}{41}{\leanref{Rounding.table\_2}},
+\leanat{WireArticleExamples}{9}{\leanref{Rounding.fourier\_two\_example}},
+\leanat{WireTable}{53}{\leanref{Rounding.table\_3}} \tabularnewline
+Theorem~\ref{thm:degree} & \raggedright \leanat{WireSubsetAny}{100}{\leanref{Spectral.disjointness\_degree\_product\_all}},
+\leanat{WireSubsetAny}{95}{\leanref{Spectral.subset\_degree\_product\_all}},
+\leanat{WireDecimals}{32}{\leanref{Rounding.exponent\_decimals}} \tabularnewline
+\addlinespace[2pt]
+Lemma~\ref{lem:levels} & \raggedright \leanat{WirePaths}{85}{\leanref{Unleveled.computes\_iff\_paths}},
+\leanat{WireDAG}{90}{\leanref{Unleveled.normalize\_transfer}},
+\leanat{WireDAG}{123}{\leanref{Unleveled.normalize\_wires}} \tabularnewline
+Theorem~\ref{thm:profile} & \raggedright \leanat{WireSharpMain}{31}{\leanref{Net.sharp\_volume}},
+\leanat{WireSharpMain}{39}{\leanref{Net.rank\_error\_lower}},
+\leanat{WireChainSharp}{57}{\leanref{Net.prescribed\_ranks}},
+\leanat{WireChainSharp}{71}{\leanref{Net.profile\_error\_iff}},
+\leanat{WireChains}{140}{\leanref{Chains.transfer}},
+\leanat{WireChainSharp}{15}{\leanref{Chains.realizes}} \tabularnewline
+Fact~\ref{fact:price} & \raggedright \texttt{OAI.LinearAlgebra.SpectralBooks.}\oaiat{OAI/LinearAlgebra/SpectralBooks/EveryField}{67}{\oairef{matrix\_spectral\_plane}},
+\texttt{OAI.LinearAlgebra.FiniteFourier.}\oaiat{OAI/LinearAlgebra/FiniteFourier/RadialPlaneLaws}{62}{\oairef{tangentPlane\_fourierPlaneLaws}},
+\texttt{OAI.LinearAlgebra.FiniteFourier.}\oaiat{OAI/LinearAlgebra/FiniteFourier/RectanglePoint}{33}{\oairef{exists\_rectangle\_point}},
+\texttt{OAI.LinearAlgebra.FiniteFourier.}\oaiat{OAI/LinearAlgebra/FiniteFourier/CharacterSaturation}{59}{\oairef{fourier\_rectanglePrice}}~\cite{OpeLean} \tabularnewline
+Lemma~\ref{lem:price} & \raggedright \leanat{WireMain}{15}{\leanref{Spectral.canonicalPlane}},
+\leanat{WireMain}{18}{\leanref{Spectral.canonicalPlane\_laws}},
+\leanat{WireSpectral}{202}{\leanref{Spectral.tensorPrice}},
+\leanat{WireSharpMain}{13}{\leanref{Spectral.canonical\_cap}},
+\leanat{WireMain}{26}{\leanref{Spectral.Phi\_fourier}},
+\leanat{WireMatching}{127}{\leanref{Net.Phi\_matching}} \tabularnewline
+\addlinespace[2pt]
+Lemma~\ref{lem:mass} & \raggedright \leanat{WireBranchMass}{54}{\leanref{Net.backward\_mass}},
+\leanat{WireBranchMass}{117}{\leanref{Net.transfer\_mass}} \tabularnewline
+Lemma~\ref{lem:resolve} & \raggedright \leanat{WireNetwork}{141}{\leanref{Net.transfer\_filter}},
+\leanat{WireSkipRank}{30}{\leanref{Net.skip\_rank\_expansion}},
+\leanat{WireResolution}{72}{\leanref{Net.skip\_expansion}},
+\leanat{WireResolution}{83}{\leanref{Net.level\_resolution}} \tabularnewline
+Theorem~\ref{thm:formal} & \raggedright \leanat{WireFormalPrice}{43}{\leanref{Marked.formal\_price}},
+\leanat{WireFormalNet}{24}{\leanref{Net.effectiveMass\_le}},
+\leanat{WireFormalNet}{27}{\leanref{Net.effectiveRank\_le}},
+\leanat{WireFormalMain}{17}{\leanref{Net.formal\_volume}},
+\leanat{WireFormalMain}{21}{\leanref{Net.formal\_lower}},
+\leanat{WireMarkedTensor}{36}{\leanref{Marked.mass\_pair}},
+\leanat{WireFormalPair}{46}{\leanref{Marked.formalBlock\_pair}},
+\leanat{WireFormalPair}{68}{\leanref{Marked.formalCost\_pair}},
+\leanat{WireFormalPrice}{13}{\leanref{Marked.formal\_powers}},
+\leanat{WireMarkedPower}{20}{\leanref{Marked.pool\_card}},
+\leanat{WireMarkedEstimate}{102}{\leanref{Marked.price\_coarse}},
+\leanat{WireMarkedMain}{15}{\leanref{Marked.remove\_polynomial}},
+\leanat{WireMarkedMain}{32}{\leanref{Marked.sharp\_of\_powers}} \tabularnewline
+Lemma~\ref{lem:extract} & \raggedright \leanat{WireColumnSpan}{9}{\leanref{Marked.column\_span}},
+\leanat{WireTagField}{31}{\leanref{Marked.extract\_tag}},
+\leanat{WireFormalRank}{11}{\leanref{Marked.formal\_piece\_rank}},
+\leanat{WireFormalRank}{40}{\leanref{Marked.formal\_piece\_bound}} \tabularnewline
+\addlinespace[2pt]
+Lemma~\ref{lem:scaled} & \raggedright \leanat{WireFactorRefinement}{10}{\leanref{Spectral.direct\_rank\_product}},
+\leanat{WireFactorRefinement}{18}{\leanref{Spectral.direct\_rank\_ratio}},
+\leanat{WireFactorRefinement}{34}{\leanref{Spectral.direct\_rank\_scaled}} \tabularnewline
+Lemma~\ref{lem:rigidity} & \raggedright \leanat{WireFourierRank}{42}{\leanref{character\_subrank}},
+\leanat{WireSparseMinor}{28}{\leanref{sparse\_minor}},
+\leanat{WireSparseMinor}{52}{\leanref{sparse\_rigidity}} \tabularnewline
+Equation~\eqref{eq:two} & \raggedright \leanat{WireDepthTwoFactors}{42}{\leanref{Unleveled.two\_factors}},
+\leanat{WireDirectTrim}{38}{\leanref{Marked.trim}},
+\leanat{WireFourierCharge}{20}{\leanref{character\_charge}},
+\leanat{WireCharacterTwo}{12}{\leanref{character\_factors}},
+\leanat{WireFourierCharge}{34}{\leanref{exponent\_two\_small}} \tabularnewline
+\addlinespace[2pt]
+Proposition~\ref{prop:sep} & \raggedright \leanat{WireSeparator}{52}{\leanref{Net.separator\_resolution}},
+\leanat{WireSeparatorMain}{14}{\leanref{Net.separator\_rank\_lower}},
+\leanat{WireSeparatorMain}{21}{\leanref{Net.separator\_lower}} \tabularnewline
+Theorem~\ref{thm:gram} & \raggedright \leanat{WireSeparatorMain}{63}{\leanref{Unleveled.series\_support\_lower}},
+\leanat{WireSeparatorMain}{75}{\leanref{Unleveled.gram\_support\_lower}},
+\leanat{WireGramSharp}{126}{\leanref{Unleveled.series\_error\_iff}},
+\leanat{WireGramSharp}{103}{\leanref{Unleveled.gram\_error\_iff}} \tabularnewline
+Proposition~\ref{prop:middle} & \raggedright \leanat{WireDegreeGramMain}{15}{\leanref{Net.sandwich\_volume}} \tabularnewline
+Equation~\eqref{eq:squares} & \raggedright \leanat{WireDegreeGramMain}{25}{\leanref{Net.degree\_gram\_volume}} \tabularnewline
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}\par}
+\clearpage
+\noindent\textbf{Lean declarations for disjointness and partial match}\par\medskip
+{\footnotesize\renewcommand{\arraystretch}{1.22}
+\noindent\begin{tabular}{@{}p{.172\linewidth}@{\hspace{.018\linewidth}}p{.81\linewidth}@{}}
+\toprule
+Result & Lean declarations \\
+\midrule
+Lemma~\ref{lem:seed} & \raggedright \leanat{WireBinaryCurve}{55}{\leanref{BinaryPhase.swap\_closure}},
+\leanat{WireBinaryPlane}{44}{\leanref{BinaryPhase.rectangle\_seed}},
+\leanat{WireBinaryPower}{63}{\leanref{BinaryPhase.Phi\_power}},
+\leanat{WireBinaryGram}{23}{\leanref{BinaryPhase.subset\_gram\_power}},
+\leanat{WireBinaryGram}{39}{\leanref{BinaryPhase.disjointness\_gram\_power}} \tabularnewline
+Corollary~\ref{cor:boolean} & \raggedright \leanat{WireSubsetAny}{38}{\leanref{Unleveled.boolean\_lower}},
+\leanat{WireSubsetAny}{52}{\leanref{Net.boolean\_degree\_volume}} \tabularnewline
+\addlinespace[2pt]
+Theorem~\ref{thm:partial} & \raggedright \leanat{WireTreeRate}{51}{\leanref{PartialMatch.tree\_degree\_rate}},
+\leanat{WireQueryOrbit}{79}{\leanref{PartialMatch.table\_moves}},
+\leanat{WireQueryFold}{28}{\leanref{PartialMatch.half\_sum}},
+\leanat{WireTreeRate}{58}{\leanref{PartialMatch.tree\_indicator\_rate}},
+\leanat{WireDecimals}{44}{\leanref{Rounding.partial\_decimals}} \tabularnewline
+Lemma~\ref{lem:mean} & \raggedright \leanat{WireOrbitCover}{95}{\leanref{OrbitCover.repair\_both}},
+\leanat{WireOrbitEstimate}{57}{\leanref{OrbitCover.image\_mean}},
+\leanat{WireMaskMean}{58}{\leanref{OrbitCover.mask\_mean}},
+\leanat{WireMaskMean}{27}{\leanref{OrbitCover.indicator\_lift}},
+\leanat{WireMaskCost}{38}{\leanref{OrbitCover.mask\_volume}} \tabularnewline
+Lemma~\ref{lem:tree} & \raggedright \leanat{WireQueryTree}{12}{\leanref{PartialMatch.prefix\_cover}},
+\leanat{WireQueryTree}{58}{\leanref{PartialMatch.tree\_middle}} \tabularnewline
+Theorem~\ref{thm:tail} & \raggedright \leanat{WireTailOptimized}{67}{\leanref{PartialMatch.Envelope.degree\_rate}},
+\leanat{WireTailSlice}{31}{\leanref{PartialMatch.Envelope.indicator\_guarantees}},
+\leanat{WireTailOptimized}{83}{\leanref{PartialMatch.Envelope.image\_liminf}} \tabularnewline
+Equation~\eqref{eq:tailgeneral} & \raggedright \leanat{WireTailCentral}{391}{\leanref{PartialMatch.tail\_image}},
+\leanat{WireTailTree}{68}{\leanref{PartialMatch.tail\_middle}},
+\leanat{WireTailCentral}{155}{\leanref{PartialMatch.prefix\_balance}},
+\leanat{WireTailCentral}{188}{\leanref{PartialMatch.phase\_shift}},
+\leanat{WireTailInterpolation}{111}{\leanref{PartialMatch.binom\_decomposition}},
+\leanat{WireTailCentral}{123}{\leanref{PartialMatch.low\_rank}},
+\leanat{WireTailCentral}{311}{\leanref{PartialMatch.translated\_high}} \tabularnewline
+Equation~\eqref{eq:tailcut} & \raggedright \leanat{WireTailEntropy}{25}{\leanref{PartialMatch.Envelope.unique\_root}},
+\leanat{WireTailValues}{96}{\leanref{PartialMatch.Envelope.cutoff\_interval}} \tabularnewline
+Equation~\eqref{eq:rate} & \raggedright \leanat{WireTailCeiling}{87}{\leanref{PartialMatch.Envelope.ceiling}},
+\leanat{WireTailAttain}{80}{\leanref{PartialMatch.Envelope.attain}},
+\leanat{WireTailEnvelope}{112}{\leanref{PartialMatch.Envelope.optimal}},
+\leanat{WireTailValues}{118}{\leanref{PartialMatch.Envelope.half\_interval}},
+\leanat{WireTailValues}{124}{\leanref{PartialMatch.Envelope.slope\_peak}},
+\leanat{WireTailValues}{144}{\leanref{PartialMatch.Envelope.peak\_interval}} \tabularnewline
+\addlinespace[2pt]
+Theorem~\ref{thm:slice} & \raggedright \leanat{WireLocalAverage}{64}{\leanref{LocalBlock.match\_mean\_product}},
+\leanat{WireLocalAverage}{70}{\leanref{LocalBlock.disjoint\_mean\_product}},
+\leanat{WireOrbitBounds}{41}{\leanref{OrbitCover.match\_support\_mean}},
+\leanat{WireOrbitBounds}{31}{\leanref{OrbitCover.disjoint\_support\_mean}},
+\leanat{WireLocalEmbed}{72}{\leanref{LocalBlock.match\_local}} \tabularnewline
+Lemma~\ref{lem:translate} & \raggedright \leanat{WireTranslateMean}{26}{\leanref{LocalBlock.simultaneous\_means}} \tabularnewline
+Proposition~\ref{prop:pair} & \raggedright \leanat{WireLocalTree}{35}{\leanref{LocalBlock.paired\_rate}},
+\leanat{WireLocalTree}{48}{\leanref{LocalBlock.paired\_support\_rate}} \tabularnewline
+\addlinespace[2pt]
+Section~\ref{sec:support} & \raggedright \leanat{WireSpiky}{35}{\leanref{spiky\_decomposition}} \tabularnewline
+Theorem~\ref{thm:any} & \raggedright \leanat{WireQuarterTotal}{56}{\leanref{PartialMatch.quarter\_product}},
+\leanat{WireQuarterTotal}{60}{\leanref{PartialMatch.quarter\_total}},
+\leanat{WireQuarterTotal}{64}{\leanref{PartialMatch.quarter\_superlinear}},
+\leanat{WireArticleExamples}{16}{\leanref{Rounding.quarter\_decimal}} \tabularnewline
+Lemma~\ref{lem:colors} & \raggedright \leanat{WireGraphSquare}{22}{\leanref{WeightedGraph.square\_degrees}},
+\leanat{WireMatchSquare}{10}{\leanref{WeightedGraph.square\_regular}} \tabularnewline
+Lemma~\ref{lem:quarter} & \raggedright \leanat{WireMatchColor}{43}{\leanref{PartialMatch.match\_induced}},
+\leanat{WireMatchProduct}{22}{\leanref{PartialMatch.match\_mean}},
+\leanat{WireQuarterMean}{28}{\leanref{PartialMatch.quarter\_mean}} \tabularnewline
+Lemma~\ref{lem:tilt} & \raggedright \leanat{WireTailTilt}{79}{\leanref{PartialMatch.Envelope.assemble}} \tabularnewline
+Equation~\eqref{eq:band} & \raggedright \leanat{WireMatchSlice}{72}{\leanref{PartialMatch.slice\_transport}},
+\leanat{WireQuarterBlock}{53}{\leanref{PartialMatch.QuarterLaw.weighted\_slice}},
+\leanat{WireTailTilt}{61}{\leanref{PartialMatch.Envelope.tilted\_slice}} \tabularnewline
+Theorem~\ref{thm:support} & \raggedright \leanat{WireTailTilt}{103}{\leanref{PartialMatch.Envelope.product}},
+\leanat{WireTailTilt}{115}{\leanref{PartialMatch.Envelope.total}},
+\leanat{WireTailExample}{29}{\leanref{PartialMatch.Envelope.support\_interval}} \tabularnewline
+Proposition~\ref{prop:additive} & \raggedright \leanat{WireLiftOptimal}{89}{\leanref{SupportLift.degree\_iff}} \tabularnewline
+\bottomrule
+\end{tabular}\par}
+
+\end{document}
