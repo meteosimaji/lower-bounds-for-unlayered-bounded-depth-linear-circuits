@@ -1,0 +1,7 @@
+/_build/
+/lean/.lake/
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/paper/*.pdf

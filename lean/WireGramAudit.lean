@@ -1,0 +1,56 @@
+import WireGramSharp
+
+open FourierEndpoint.WireNetwork
+
+#print axioms Net.reversed
+#print axioms Net.reversed_transfer
+#print axioms Net.reversed_wires
+#print axioms Net.seriesLevel
+#print axioms Net.seriesSource
+#print axioms Net.seriesEdge
+#print axioms Net.seriesSink
+#print axioms Net.series
+#print axioms Net.seriesSignal
+#print axioms Net.series_signal
+#print axioms Net.series_transfer
+#print axioms Net.series_wires
+#print axioms Net.series_skipMatrix_zero
+#print axioms Net.series_skip_rank
+#print axioms Net.gramNet
+#print axioms Net.gram_skip_rank
+#print axioms Net.gram_transfer
+#print axioms Net.gram_wires
+#print axioms Net.skipCost_sum_le_of_zero
+#print axioms Net.lower_of_skip_rank_zero
+#print axioms Net.series_lower
+#print axioms Net.gram_lower
+#print axioms Net.gram_transpose_lower
+#print axioms Unleveled.series_lower
+#print axioms Unleveled.gram_lower
+#print axioms Unleveled.gram_transpose_lower
+#print axioms Net.Separates
+#print axioms Net.separated_transfer_zero
+#print axioms Net.separator_resolution
+#print axioms Net.separatorCost
+#print axioms Net.price_separator_rank
+#print axioms Net.separator_count
+#print axioms Net.price_separator
+#print axioms Net.seriesCut
+#print axioms Net.seriesLate
+#print axioms Net.series_separates
+#print axioms Net.card_seriesCut
+#print axioms Net.separator_rank_lower
+#print axioms Net.separator_lower
+#print axioms Net.series_support_lower
+#print axioms Net.gram_support_lower
+#print axioms Net.gram_transpose_support_lower
+#print axioms Unleveled.series_support_lower
+#print axioms Unleveled.gram_support_lower
+#print axioms Unleveled.gram_transpose_support_lower
+#print axioms Spectral.Phi_diagonal_mul_le
+#print axioms Spectral.Phi_diagonal
+#print axioms matching_transpose
+#print axioms matching_diagonal_submatrix
+#print axioms matching_series_price
+#print axioms Unleveled.gram_error_iff
+#print axioms Unleveled.series_error_iff

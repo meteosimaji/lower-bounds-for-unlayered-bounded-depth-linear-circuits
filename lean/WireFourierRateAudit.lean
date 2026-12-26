@@ -1,0 +1,37 @@
+import WireFourierRate
+
+#print axioms FourierEndpoint.WireNetwork.Side.excess_le_overhead
+#print axioms FourierEndpoint.WireNetwork.Side.overhead_count
+#print axioms FourierEndpoint.WireNetwork.Side.double_charge
+#print axioms FourierEndpoint.WireNetwork.Side.cheap_parent
+#print axioms FourierEndpoint.WireNetwork.Approximates.mono
+#print axioms FourierEndpoint.WireNetwork.Approximates.unique
+#print axioms FourierEndpoint.WireNetwork.Net.mem_nearSignals
+#print axioms FourierEndpoint.WireNetwork.Net.near_count
+#print axioms FourierEndpoint.WireNetwork.Net.light_charge
+#print axioms FourierEndpoint.WireNetwork.Net.twice_light
+#print axioms FourierEndpoint.WireNetwork.Net.rank_supplied
+#print axioms FourierEndpoint.WireNetwork.Net.wires_overhead
+#print axioms FourierEndpoint.WireNetwork.Net.overhead_light
+#print axioms FourierEndpoint.WireNetwork.Net.no_sink_row
+#print axioms FourierEndpoint.WireNetwork.Net.charge_sum
+#print axioms FourierEndpoint.WireNetwork.Net.charge_bound
+#print axioms FourierEndpoint.WireNetwork.Net.total_credit
+#print axioms FourierEndpoint.WireNetwork.Net.pair_credit
+#print axioms FourierEndpoint.WireNetwork.Net.direct_credit
+#print axioms FourierEndpoint.WireNetwork.Net.overhead_credit
+#print axioms FourierEndpoint.WireNetwork.Net.bypass_bound
+#print axioms FourierEndpoint.WireNetwork.Net.low_neighbor
+#print axioms FourierEndpoint.WireNetwork.Net.exceptional_card
+#print axioms FourierEndpoint.WireNetwork.Net.rank_large
+#print axioms FourierEndpoint.WireNetwork.Net.large_lower
+#print axioms FourierEndpoint.WireNetwork.Net.terminal_reverse
+#print axioms FourierEndpoint.WireNetwork.Net.incoming_split
+#print axioms FourierEndpoint.WireNetwork.Net.degree_split
+#print axioms FourierEndpoint.WireNetwork.Net.large_cost
+#print axioms FourierEndpoint.WireNetwork.Net.terminal_lower
+#print axioms FourierEndpoint.WireNetwork.Net.distance_rate
+#print axioms FourierEndpoint.WireNetwork.Net.distance_rate_half
+#print axioms FourierEndpoint.WireNetwork.Unleveled.distance_rate_half
+#print axioms FourierEndpoint.WireNetwork.fourier_rate
+#print axioms FourierEndpoint.WireNetwork.fourier_rate_all

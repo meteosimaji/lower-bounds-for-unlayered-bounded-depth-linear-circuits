@@ -1,0 +1,17 @@
+OAI.LinearAlgebra.FiniteFourier.BatchedGramValue
+OAI.LinearAlgebra.FiniteFourier.CharacterSaturation
+OAI.LinearAlgebra.FiniteFourier.CircuitComposition
+OAI.LinearAlgebra.FiniteFourier.Cyclic
+OAI.LinearAlgebra.FiniteFourier.PhaseCommonLabels
+OAI.LinearAlgebra.FiniteFourier.PhaseContraction
+OAI.LinearAlgebra.FiniteFourier.PhaseRegroup
+OAI.LinearAlgebra.FiniteFourier.PhaseTensorValue
+OAI.LinearAlgebra.FiniteFourier.PlaneCopying
+OAI.LinearAlgebra.FiniteFourier.RadialPlaneLaws
+OAI.LinearAlgebra.FiniteFourier.RectanglePoint
+OAI.LinearAlgebra.FiniteFourier.RectangleWidth
+OAI.LinearAlgebra.FiniteFourier.Transform
+OAI.LinearAlgebra.SpectralBooks.BasisSumClass
+OAI.LinearAlgebra.SpectralBooks.EveryField
+OAI.LinearAlgebra.SpectralBooks.SpectralSublevels
+OAI.LinearAlgebra.SpectralBooks.ZariskiCurve

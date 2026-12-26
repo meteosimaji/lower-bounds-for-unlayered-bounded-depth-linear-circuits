@@ -1,0 +1,37 @@
+import WireTreeRate
+
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.matrixPower_mul
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.power_image
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.image_mean
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.bit_turn
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.table_moves
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.query_count
+#print axioms FourierEndpoint.WireNetwork.Marked.entries_transpose
+#print axioms FourierEndpoint.WireNetwork.Spectral.three_volume
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.fill_representatives
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.group_cover
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.single_cover
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.prefix_cover
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.tree_middle
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.power_fold
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.half_sum
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.keep_sum
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.scale_bound
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.sum_two_cube
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.half_price
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.folded_price
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.tree_bound_all
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.entries_rows
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.middle_rows
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.mask_volume
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.matrixPower_price
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.entries_power
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.identity_lift
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.indicator_lift
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.power_image_cost
+#print axioms FourierEndpoint.WireNetwork.OrbitCover.mask_mean
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.tree_image
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.tree_mean
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.tree_support_mean
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.tree_degree_rate
+#print axioms FourierEndpoint.WireNetwork.PartialMatch.tree_indicator_rate
